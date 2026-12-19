@@ -89,6 +89,10 @@ def lookup_place(q: str):
     return None
 
 
+def _url(c: dict) -> str:
+    return urllib.parse.quote(c["店舗一覧URL"], safe=":/?=&")
+
+
 def parse_uploads(files):
     rows = []
     for f in files:
@@ -136,16 +140,13 @@ with st.sidebar:
 
     st.divider()
     st.subheader("出典")
-    for c in companies:
-        url = urllib.parse.quote(c["店舗一覧URL"], safe=":/?=&")
-        if is_public(c):
-            kind = "店舗一覧 PDF" if url.lower().endswith(".pdf") else "店舗検索"
-            st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
-                        f"{c.get('基準日') or '-'} 現在・{c.get('店舗数') or '-'} 店  \n"
-                        f"[{kind}]({url})")
-        else:
-            st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
-                        f"規約により店舗は載せていません。[公式の店舗検索]({url})")
+    lines = [f"- [{c['会社']}]({_url(c)}) {c.get('基準日') or '-'} 現在・{c.get('店舗数') or '-'} 店"
+             for c in companies if is_public(c)]
+    st.markdown("\n".join(lines))
+    hidden = [c for c in companies if not is_public(c)]
+    if hidden:
+        st.caption("規約により地図に載せていない会社(名前を押すと公式の店舗検索): "
+                   + "・".join(f"[{c['会社']}]({_url(c)})" for c in hidden))
 
 if not stores:
     st.title("🎫 株主優待 近隣店舗マップ")
@@ -211,12 +212,14 @@ else:
     shown = [r for r in rows if r["lat"] is not None]
 
 # 公開できない会社で、手元のデータも無いときは公式の店舗検索へのリンクを出す
+# (1社ずつではなく、まとめて1行で出す)
 loaded = {r["会社"] for r in rows} | {s["会社"] for s in stores}
-for c in companies:
-    if c["会社"] in sel_companies and not is_public(c) and c["会社"] not in loaded:
-        st.info(f"**{c['会社']}** の店舗は、規約により この地図には載せていません。"
-                f"[公式の店舗検索]({urllib.parse.quote(c['店舗一覧URL'], safe=':/?=&')}) で確かめてください。"
-                "(自分用の CSV を data/private/ に置くか、左の「追加で読み込む」から読み込むとピンが出ます)")
+link_only = [c for c in companies
+             if c["会社"] in sel_companies and not is_public(c) and c["会社"] not in loaded]
+if link_only:
+    st.caption("🔗 規約により地図に載せていない会社(名前を押すと公式の店舗検索): "
+               + "・".join(f"[{c['会社']}]({_url(c)})" for c in link_only)
+               + "。自分用の CSV があれば、左の「CSV・PDF を追加で読み込む」でピンを出せます。")
 
 # ── 地図 ─────────────────────────────────────────────────────
 def popup_html(r) -> str:
@@ -266,7 +269,7 @@ for r in shown:
     ).add_to(cluster)
 
 legend = "".join(f"<span><i style='background:{HEX[color_of[c]]}'></i>{html.escape(c)}</span>"
-                 for c in sel_companies)
+                 for c in sel_companies if c not in {x["会社"] for x in link_only})
 st.markdown(f"<div class='legend'>{legend}</div>", unsafe_allow_html=True)
 
 # center と zoom を渡すと、駅名を入れ直したり地図をクリックしたりしたときに、
