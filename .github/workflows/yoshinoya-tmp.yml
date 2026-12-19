@@ -3,7 +3,7 @@ on:
   push:
     branches: [claude/yoshinoya-fetch-tmp]
 permissions:
-  contents: read
+  contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -12,4 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: python tools/discover.py
+      - run: python tools/discover.py > out.txt 2>&1 || true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add out.txt && git commit -m "tmp output [skip ci]" && git push
