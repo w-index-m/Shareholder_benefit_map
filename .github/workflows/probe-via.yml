@@ -1,0 +1,86 @@
+# 一時的: ヴィアの公式店舗検索の形を確かめる(結果は暗号化して受け取る)
+name: probe-via
+on:
+  push:
+    branches: [claude/via-stores]
+    paths: [.github/workflows/probe-via.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch (1.5 s apart, robots.txt respected)
+        run: |
+          cat > probe.py <<'PY'
+          # 一時的な下見: 公式の店舗検索(movia.jpn.com)と via-hd.co.jp の優待・規約まわりを控えめに取得
+          import os, re, time, urllib.parse, urllib.request, urllib.robotparser, json
+          UA = "ShareholderBenefitMap/7.0 (+https://github.com/w-index-m/shareholder_benefit_map)"
+          os.makedirs("out", exist_ok=True)
+          log = []
+          robots = {}
+          def allowed(u):
+              p = urllib.parse.urlsplit(u); base = f"{p.scheme}://{p.netloc}"
+              if base not in robots:
+                  rp = urllib.robotparser.RobotFileParser(base + "/robots.txt")
+                  try: rp.read()
+                  except Exception: rp = None
+                  robots[base] = rp
+              rp = robots[base]
+              return True if rp is None else rp.can_fetch(UA, u)
+          seen = {}
+          def get(u):
+              if u in seen: return seen[u]
+              if not allowed(u): log.append(("robots-deny", u)); seen[u] = None; return None
+              time.sleep(1.5)
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30)
+                  b = r.read(); ct = r.headers.get("content-type", "")
+              except Exception as e:
+                  log.append(("err", u, str(e))); seen[u] = None; return None
+              fn = "out/%03d_" % len(seen) + re.sub(r"[^A-Za-z0-9._-]", "_", u)[:150]
+              open(fn, "wb").write(b); log.append(("ok", u, ct, len(b), fn)); seen[u] = b
+              return b
+          for base in ["https://movia.jpn.com", "https://www.via-hd.co.jp"]:
+              for path in ["/robots.txt", "/sitemap.xml"]:
+                  get(base + path)
+          KEY = re.compile(r"yutai|benefit|stock|/ir|policy|term|kiyaku|rule|site|brand|area|shop|store|search|pref|api|\.js|\.json", re.I)
+          for start, limit in [("https://www.via-hd.co.jp/", 25), ("https://movia.jpn.com/", 30)]:
+              b = get(start) or b""
+              host = urllib.parse.urlsplit(start).netloc
+              links = re.findall(r'(?:href|src)=["\']([^"\'#]+)', b.decode("utf-8", "ignore"))
+              n = 0
+              for l in links:
+                  u = urllib.parse.urljoin(start, l)
+                  if urllib.parse.urlsplit(u).netloc != host or not KEY.search(u): continue
+                  if re.search(r"\.(png|jpe?g|gif|svg|webp|css|ico|woff2?)(\?|$)", u, re.I): continue
+                  if n >= limit: break
+                  get(u); n += 1
+          json.dump(log, open("out/_log.json", "w"), ensure_ascii=False, indent=1)
+          print(len(seen))
+          PY
+          python3 probe.py
+      - name: encrypt and push
+        run: |
+          cat > pub.pem <<'PUB'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqDAVXXR+En7GDvhDvVSk
+          Mkb+tcfg+/8wsUs/Nil6I+Z8T9z41HuS+4dOXCYgrmP99WFSer5o2Vzy8uHMRIwb
+          tcKdR+4Zin08Ygh+Q3rtjh7SlH63IeQSZWzYVJCpG7EfkiBGwWzxTBbqb8eU6oSs
+          BhiUG3udBs9SLn2xg5IVSV/Atfj5we3R+vkac9xk7H1kU0+n/RW8Q4uUfYxy71pG
+          y2JdoqG/LHTqTPX1asX9gtOHi+JrDdvHjLlxzMQlTKmj0fLcylU8atBtpTT3bJMj
+          VIA+GIiuAWHnttyRsqyiLi94wcKlO77C1UBOCyUh0kEcfHZdJ5PQymT0TdoNygvG
+          1y71xBor0nCwK58acFhGMc0ZUNxnW+MNSteH1Ydt107QfCHeJN0SN+wPc/PyDPUn
+          mU5CGHairjmo7JcZdzn9QlNINrzBGAt6MdvYOrBxeFdT5VSw1pezCsuiahNF6i1t
+          EArvLy8ePm9oV5+J5LHBuhJCmMvEx2iH+PSW6BIvP7uXAgMBAAE=
+          -----END PUBLIC KEY-----
+          PUB
+          tar czf data.tgz out
+          openssl rand -hex 32 > k.bin
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in data.tgz -out data.tgz.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.bin.enc
+          rm k.bin data.tgz
+          mkdir enc && mv data.tgz.enc k.bin.enc enc/ && cd enc
+          git init -q -b via-enc && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "encrypted fetch"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" via-enc:claude/via-enc
