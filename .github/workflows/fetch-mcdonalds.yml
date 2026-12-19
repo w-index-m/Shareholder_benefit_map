@@ -11,10 +11,6 @@ on:
       limit:
         description: "試しに先頭 N 件だけ(0 なら全部。CSV は書かない)"
         default: "0"
-  # 既定のブランチに入る前に試せるよう、この作業ブランチへの push でも動かす(マージ前に外す)
-  push:
-    branches: [claude/mcdonalds-kanto]
-    paths: [fetchers/**, .github/workflows/fetch-mcdonalds.yml]
 
 permissions:
   contents: write
@@ -34,12 +30,9 @@ jobs:
           python-version: "3.11"
       - name: fetch
         env:
-          PREFS: ${{ inputs.prefs || '13 14' }}
-          LIMIT: ${{ inputs.limit || '0' }}
+          PREFS: ${{ inputs.prefs }}
+          LIMIT: ${{ inputs.limit }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            LIMIT=$(cat fetchers/push_limit.txt 2>/dev/null || echo 0)
-          fi
           if [ "$LIMIT" != "0" ]; then
             python fetchers/mcdonalds.py --prefs $PREFS --limit "$LIMIT" --dump
           else
