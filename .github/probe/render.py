@@ -10,7 +10,7 @@ with sync_playwright() as p:
         time.sleep(2)
         try:
             pg.goto(u, wait_until="load", timeout=90000)
-            for _ in range(8):
+            for _ in range(3):
                 pg.mouse.wheel(0, 4000); time.sleep(0.7)
             pg.wait_for_timeout(4000)
             links = pg.eval_on_selector_all("a[href]", "els => els.map(e => [e.href, e.innerText.trim().slice(0,80)])")
