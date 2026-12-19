@@ -10,15 +10,13 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: fetch round 2 (1.5 s apart)
+      - name: fetch round 3 (official PDFs)
         run: |
           set +e
           mkdir -p out; cd out
           UA="ShareholderBenefitMap/7.0 (+https://github.com/w-index-m/shareholder_benefit_map)"
-          curl -sS -A "$UA" -D movia_robots.hdr -o movia_robots.txt https://movia.jpn.com/robots.txt
-          B=https://www.via-hd.co.jp
-          for p in /ir/shareholders/index.html /list/index.html /fc/index.html /brand/index.html /brand/bella-bella/index.html /brand/beniton/index.html /brand/beverly/index.html /brand/bochi-bochi/index.html /brand/fupao/index.html /brand/iccho/index.html /brand/ichigen/index.html /brand/italianbar-pastel/index.html /brand/ohgiya/index.html /brand/pasta-more/index.html /brand/pastel/index.html /brand/sh-matsuki/index.html /brand/shanes-burg/index.html /brand/shanes-grill/index.html /brand/tsurukamedo/index.html; do
-            sleep 1.5; f=$(echo "$p" | tr '/' '_'); curl -sS -A "$UA" -o "via$f" "$B$p" || echo "fail $p"
+          for p in /ir/pdf/20260601_01.pdf /ir/pdf/20260227.pdf; do
+            sleep 1.5; curl -sS -A "$UA" -o "via$(echo $p | tr '/' '_')" "https://www.via-hd.co.jp$p" || echo "fail $p"
           done
           ls -la
       - name: encrypt and push
