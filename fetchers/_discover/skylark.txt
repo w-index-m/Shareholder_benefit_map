@@ -1,15 +1,156 @@
-  [u=null!=t.bounds#0] id 0!==e[1]?e[1]:0,i=null!=t.order?t.order:null,s=null!=t.backend_filters?t.backend_filters:null,a=null!=t.backend_order?t.backend_order:null,l=null!=t.text?t.text:null,c=null!=t.latlng?t.latlng:null,u=null!=t.bounds?t.bounds:null,h=null!=t.req?t.req:null,f=null,(c||u)&&(d=new google.maps.LatLngBounds,t.latlng&&0!=o&&(p=google.maps.geometry.spherical.computeOffset(t.latlng,o,0),g=google.maps.geometry.spherical.computeOffset(t.latlng,o,90),m=google.maps.geometry.spherical.computeOffset(t.latlng,o,180),v=google.maps.geometry.spherical.computeOffset(t.latlng,o,270),d.extend(p),d.extend(g),d.extend(m),d.extend(v)),u&&(d.extend(u.getNorthEast()),d.extend(u.getSouthWest())),y=d.getSouthWest(),w=d.getNorthEast(),f="".concat(w.lat(),",").concat(w.lng(),",").concat(y.lat(),",").concat(y.lng())),r.n=1,b.A.fetch_points(i,s,a,f,l,h);case 1:return 200==(x=r.v).status&&null!=t&&t.latlng&&(x.data.items=n.sortByDistance(x.data.items,t.latlng)),r.a(2,x)}},r)}))()},checkExclusionPoint:function(t){var e=this;return 0!=this.exclusionPoints.length&&this.exclusionPoints.map(function(n){return e._checkComparison(t,n).flg}).includes(!0)},onLoadPoints:function(t){var e=this;t.forEach(function(t){if(!e.checkExclusionPoint(t)&&!e.points.find(function(e){return e.id==t.id})){e.points.push(t);var n=Object.assign({position:new google.maps.LatLng(parseFloat(t.latitude),parseFloat(t.longitude))},t);w.A.markers.addPoint(n)}}),console.debug("onLoadPoints")},getInitialMarkerCondition:function(){var t=new RegExp(".+".concat(storelocator.detail_path,".+")).test(document.referrer),e=this.getFilterOnSessionStrage();return t&&e&&(null==e?void 0:e.marker.length)>0?e.marker:storelocator.selected_markers},getIniti
-  [fetch_points(#0] extend(v)),u&&(d.extend(u.getNorthEast()),d.extend(u.getSouthWest())),y=d.getSouthWest(),w=d.getNorthEast(),f="".concat(w.lat(),",").concat(w.lng(),",").concat(y.lat(),",").concat(y.lng())),r.n=1,b.A.fetch_points(i,s,a,f,l,h);case 1:return 200==(x=r.v).status&&null!=t&&t.latlng&&(x.data.items=n.sortByDistance(x.data.items,t.latlng)),r.a(2,x)}},r)}))()},checkExclusionPoint:function(t){var e=this;return 0!=this.exclusionPoints.length&&this.exclusionPoints.map(function(n){return e._checkComparison(t,n).flg}).includes(!0)},onLoadPoints:function(t){var e=this;t.forEach(function(t){if(!e.checkExclusionPoint(t)&&!e.points.find(function(e){return e.id==t.id})){e.points.push(t);var n=Object.assign({position:new google.maps.LatLng(parseFloat(t.latitude),parseFloat(t.longitude))},t);w.A.markers.addPoint(n)}}),console.debug("onLoadPoints")},getInitialMarkerCondition:function(){var t=new RegExp(".+".concat(storelocator.detail_path,".+")).test(document.referrer),e=this.getFilterOnSessionStrage();return t&&e&&(null==e?void 0:e.marker.length)>0?e.marker:storelocator.selected_markers},getInitialFilterCondition:function(){var t=new RegExp(".+".concat(storelocator.detail_path,".+")).test(document.referrer),e=this.getFilterOnSessionStrage();return t&&e&&(null==e?void 0:e.filter.length)>0?e.filter:storelocator.selected_conditions},changeFilter:function(t,e){var n=arguments.length>2&&void 0!==arguments[2]?arguments[2]:null;if(this.selectedFilters[t]=e,!i.A.FILTER_NOSELECT_TO_ALLSELECT||!n)return this.applyFilter()},resetFilter:function(){var t;return this.selectedFilters.marker=[],this.selectedFilters.filter=[],this.filterTexts=[],null===(t=storelocator.analytics.client)||void 0===t||t.send("R
-  [backend_filters:#0] unction r(){var o,i,s,a,l,c,u,h,f,d,p,g,m,v,y,w,x;return Z().w(function(r){for(;;)switch(r.n){case 0:return o=e.length>1&&void 0!==e[1]?e[1]:0,i=null!=t.order?t.order:null,s=null!=t.backend_filters?t.backend_filters:null,a=null!=t.backend_order?t.backend_order:null,l=null!=t.text?t.text:null,c=null!=t.latlng?t.latlng:null,u=null!=t.bounds?t.bounds:null,h=null!=t.req?t.req:null,f=null,(c||u)&&(d=new google.maps.LatLngBounds,t.latlng&&0!=o&&(p=google.maps.geometry.spherical.computeOffset(t.latlng,o,0),g=google.maps.geometry.spherical.computeOffset(t.latlng,o,90),m=google.maps.geometry.spherical.computeOffset(t.latlng,o,180),v=google.maps.geometry.spherical.computeOffset(t.latlng,o,270),d.extend(p),d.extend(g),d.extend(m),d.extend(v)),u&&(d.extend(u.getNorthEast()),d.extend(u.getSouthWest())),y=d.getSouthWest(),w=d.getNorthEast(),f="".concat(w.lat(),",").concat(w.lng(),",").concat(y.lat(),",").concat(y.lng())),r.n=1,b.A.fetch_points(i,s,a,f,l,h);case 1:return 200==(x=r.v).status&&null!=t&&t.latlng&&(x.data.items=n.sortByDistance(x.data.items,t.latlng)),r.a(2,x)}},r)}))()},checkExclusionPoint:function(t){var e=this;return 0!=this.exclusionPoints.length&&this.exclusionPoints.map(function(n){return e._checkComparison(t,n).flg}).includes(!0)},onLoadPoints:function(t){var e=this;t.forEach(function(t){if(!e.checkExclusionPoint(t)&&!e.points.find(function(e){return e.id==t.id})){e.points.push(t);var n=Object.assign({position:new google.maps.LatLng(parseFloat(t.latitude),parseFloat(t.longitude))},t);w.A.markers.addPoint(n)}}),console.debug("onLoadPoints")},getInitialMarkerCondition:function(){var t=new RegExp(".+".concat(storelocator.detail_path,".+")).test(document.referrer),e=this
-===== API /api/point/ -> 200 (282839 chars)
-{"total": 71, "items": [{"id": 9015, "key": "480343", "created_at": "2026-12-14 18:15:25", "updated_at": "2026-12-14 18:15:25", "latitude": 35.6143523, "longitude": 140.1922896, "geo_hash": "xn7dw", "name": "資さんうどん 千葉千城台店", "address": "千葉県千葉市若葉区千城台南４丁目２－１　", "is_active": true, "extra_fields": {"削除フラグ": "0", "コード": null, "名称のルビ": "ﾁﾊﾞﾁｼﾛﾀﾞｲ", "郵便番号": "2640003", "カテゴリ": "0501", "電話番号": null, "並び順": "050112104", "検索キーワード": "店舗 すかいらーく 資さんうどん 資さんうどん千葉千城台店", "オープン日": "2027-01-14T00:00:00", "備考（最上部）": "2027年01月14日オープン予定", "お知らせ": null, "平日": "08:00～02:00", "土曜日": "08:00～02:00", "日曜・祝日": "08:00～02:00", "営業時間について": null, "クレジットカード": null, "電子マネー": null, "wifi": null, "煙草　PC・スマホ用画像URL": null, "煙草　FP用タイトルテキスト": null, "煙草　FP用　本文": null, "カロリー・アレルギー情報　PC・スマホ用画像URL": null, "カロリー・アレルギー情報　PC用リンク先URL": null, "カロリー・アレルギー情報　スマホ用リンク先URL": null, "アレルギー情報　FP用タイトルテキスト": null, "アレルギー情報　FP用リンク先URL": null, "メニュー情報　PC・スマホ用画像URL": null, "メニュー情報　PC用リンク先URL": null, "メニュー情報　スマホ用リンク先URL": null, "メニュー情報　FP用タイトルテキスト": null, "メニュー情報　FP用リンク先URL": null, "バナー画像 PC用リンク先URL": null, "バナーリンク先 PC用URL": null, "バナー画像 ＳＰ用リンク先URL": null, "バナーリンク先 SP用URL": null, "バナー画像 FP用リンク先URL": null, "バナーリンク先 FP用URL": null, "駐車場（有無）フラグ": "1", "全日２４時間フラグ": "0", "クレジット（有無）フラグ": "0", "電子マネー（有無）フラグ": "0", "ｗｉ－ｆｉ（有無）フラグ": "0", "会社コード": "000048", "業態コード": "480001", "平日（非表示）": "0800-0200", "土曜（非表示）": "0800-0200", "日曜・祝日（非表示）": "0800-0200", "開店日データ": "2027.01.14", "閉店日データ": "2049.12.31", "駐車場（有無）": "有", "駐車場（有無）テキスト": "駐車場あり", "順番待ち予約バナー画像 PC用リンク先URL": null, "順番待ち予約バナー画像 ＳＰ用リンク先URL": null, "順番待ち予約　リンク用テキスト": null, "順番待ち予約リンク先 URL（共通）": null, "エレベーターフラグ": "0", "禁煙情報フラグ": "0", "都道府県名": "千葉県", "市区町村名": "千葉市若葉区", "身障者用駐車場フラグ": "0", "車椅子対応フラグ": "0", "パーティーフラグ": "0", "おむつ替え台フラグ": "0", "座敷フラグ": "0", "小上がりフラグ": "0", "個室フラグ": "0", "予約フラグ": "0", "コンセント席フラグ": "0", "カウンター席フラグ": "0", "多目的トイレフラグ": "0", "新店フラグ": "1", "ペット同伴可": "0", "完全禁煙フラグ": "0", "分煙フラグ": "0", "SS綿菓子フラグ": "0", "SSワッフルフラグ": "0", "メニュー情報（メニューについて）": null, "メニュー情報（ご予約）PC用": null, "メニュー情報（ご予約）SP用": null, "店舗環境（煙草）": null, "メニュー情報（アレルギー情報）PC用": null, "メニュー情報（アレルギー情報）SP用": null, "メニュー情報（メニュー紹介）PC用": "<a href=\"https://www.sukesanudon.com\" target=\"_blank\">メニューを詳しく見る</a>", "メニュー情報（メニュー紹介）SP用": "<a href=\"https://www.sukesanudon.com\" target=\"_blank\">メニューを詳しく見る</a>", "バナー（地図下）PC用": null, "バナー（地図下）SP用": null, "順番待ち（バナー画像）PC用": null, "順番待ち（バナー画像）SP用": null, "バナー（上部）PC用": null, "バナー（上部）SP用": null, "宅配フラグ": "0", "宅配コメント": null, "宅配用バナーPC用": null, "宅配用バナーSP用": null, "ubereatsフラグ"
-===== API /yutaiken/api/point/ -> 404 (242 chars)
-<!doctype html><html lang="ja"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ページが見つかりません</title></head> <body> <h1>ページが見つかりません</h1> <p>お探しのページは存在しないか、移動した可能性があります。</p> </body> </html> 
-===== API /api/point/198177/ -> 200 (13 chars)
-{"items": []}
-===== API /yutaiken/api/point/198177/ -> 404 (242 chars)
-<!doctype html><html lang="ja"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ページが見つかりません</title></head> <body> <h1>ページが見つかりません</h1> <p>お探しのページは存在しないか、移動した可能性があります。</p> </body> </html> 
-===== API /api/point/?text=%E6%A8%AA%E6%B5%9C -> 200 (10531 chars)
-{"total": 3, "items": [{"id": 8945, "key": "520296", "created_at": "2026-12-14 18:15:24", "updated_at": "2026-12-14 19:43:44", "latitude": 35.522163, "longitude": 139.630109, "geo_hash": "xn761", "name": "しんぱち食堂 大倉山店", "address": "神奈川県横浜市港北区大倉山１丁目３　（仮称）大倉山駅前グルメビル", "is_active": true, "extra_fields": {"名称のルビ": "ｵｵｸﾗﾔﾏ", "郵便番号": "2220037", "カテゴリ": "0601", "電話番号": null, "並び順": "060114109", "検索キーワード": "店舗 すかいらーく しんぱち食堂 しんぱち食堂大倉山店", "オープン日": "2026-12-25T00:00:00", "備考（最上部）": "2026年12月25日オープン予定", "お知らせ": null, "平日": "07:00～23:00", "土曜日": "07:00～23:00", "日曜・祝日": "07:00～23:00", "営業時間について": null, "クレジットカード": null, "電子マネー": null, "wifi": null, "煙草　PC・スマホ用画像URL": null, "煙草　FP用タイトルテキスト": null, "煙草　FP用　本文": null, "カロリー・アレルギー情報　PC・スマホ用画像URL": null, "カロリー・アレルギー情報　PC用リンク先URL": null, "カロリー・アレルギー情報　スマホ用リンク先URL": null, "アレルギー情報　FP用タイトルテキスト": null, "アレルギー情報　FP用リンク先URL": null, "メニュー情報　PC・スマホ用画像URL": null, "メニュー情報　PC用リンク先URL": null, "メニュー情報　スマホ用リンク先URL": null, "メニュー情報　FP用タイトルテキスト": null, "メニュー情報　FP用リンク先URL": null, "バナー画像 PC用リンク先URL": null, "バナーリンク先 PC用URL": null, "バナー画像 ＳＰ用リンク先URL": null, "バナーリンク先 SP用URL": null, "バナー画像 FP用リンク先URL": null, "バナーリンク先 FP用URL": null, "駐車場（有無）フラグ": "0", "全日２４時間フラグ": "0", "クレジット（有無）フラグ": "0", "電子マネー（有無）フラグ": "0", "ｗｉ－ｆｉ（有無）フラグ": "0", "会社コード": "000052", "業態コード": "520002", "平日（非表示）": "0700-2300", "土曜（非表示）": "0700-2300", "日曜・祝日（非表示）": "0700-2300", "開店日データ": "2026.12.25", "閉店日データ": "2049.12.31", "駐車場（有無）": "無", "駐車場（有無）テキスト": "駐車場なし", "順番待ち予約バナー画像 PC用リンク先URL": null, "順番待ち予約バナー画像 ＳＰ用リンク先URL": null, "順番待ち予約　リンク用テキスト": null, "順番待ち予約リンク先 URL（共通）": null, "エレベーターフラグ": "0", "禁煙情報フラグ": "0", "都道府県名": "神奈川県", "市区町村名": "横浜市港北区", "身障者用駐車場フラグ": "0", "車椅子対応フラグ": "0", "パーティーフラグ": "0", "おむつ替え台フラグ": "0", "座敷フラグ": "0", "小上がりフラグ": "0", "個室フラグ": "0", "予約フラグ": "0", "コンセント席フラグ": "0", "カウンター席フラグ": "0", "多目的トイレフラグ": "0", "新店フラグ": "1", "ペット同伴可": "0", "完全禁煙フラグ": "0", "分煙フラグ": "0", "SS綿菓子フラグ": "0", "SSワッフルフラグ": "0", "メニュー情報（メニューについて）": null, "メニュー情報（ご予約）PC用": null, "メニュー情報（ご予約）SP用": null, "店舗環境（煙草）": null, "メニュー情報（アレルギー情報）PC用": null, "メニュー情報（アレルギー情報）SP用": null, "メニュー情報（メニュー紹介）PC用": null, "メニュー情報（メニュー紹介）SP用": null, "バナー（地図下）PC用": null, "バナー（地図下）SP用": null, "順番待ち（バナー画像）PC用": null, "順番待ち（バナー画像）SP用": null, "バナー（上部）PC用": null, "バナー（上部）SP用": null, "宅配フラグ": "0", "宅配コメント": null, "宅配用バナーPC用": null, "宅配用バナーSP用": null, "ubereatsフラグ": "0", "ubereatsコメント": null, "ubereatsバナーPC用": null, "ubereatsバナーSP用": null, "持ち帰りフラグ": "0", "持ち帰りコメント": null, "持ち帰りバナーPC用": null, "持ち帰りバナーSP用": null, "QR決済（有無）フラグ"
-===== API /yutaiken/api/point/?text=%E6%A8%AA%E6%B5%9C -> 404 (242 chars)
-<!doctype html><html lang="ja"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ページが見つかりません</title></head> <body> <h1>ページが見つかりません</h1> <p>お探しのページは存在しないか、移動した可能性があります。</p> </body> </html> 
+===== CONFIG KEYS: map_id, url, public_host, self_path, full_path, url_params, static_path, map_path, detail_path, organization, map, colors, search_conditions, markers, api_key, api_version, initial_theme, iframe, point_label, page_title, lang, preffered_lang, messages, path, query, list, available_paths, extra_fields, analytics, now, page, selected_markers, selected_conditions
+  map_id = "c21972c15e2e82f970835d87"
+  url = "store-info.skylark.co.jp/yutaiken/"
+  public_host = "store-info.skylark.co.jp"
+  self_path = "/yutaiken/"
+  full_path = "http://store-info.skylark.co.jp/yutaiken/"
+  url_params = {}
+  static_path = "/static/"
+  map_path = "/"
+  detail_path = "/map/"
+  organization = "skylark"
+  map = "prod"
+  search_conditions = [{"id": "filtering_search", "image": {"url": null}, "data": [{"id": "1", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-static/images/skylark/439ff93d-ead7-47e1-8482-63e1e65638d2.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "宅配フラグ", "comparison": "=", "value": "1"}], "name": "宅配あり", "extra_fields": {"display_in_infowindow": "3"}}, {"id": "2", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-static/images/skylark/64872114-7eee-4ca6-bb88-cd8079e61c88.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "持ち帰りフラグ", "comparison": "=", "value": "1"}], "name": "テイクアウト可", "extra_fields": {"display_in_infowindow": "4"}}, {"id": "3", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/17f825fc-0795-4b68-b602-5c278e6a34f0.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "ubereatsフラグ", "comparison": "=", "value": "1"}], "name": "Uber Eatsあり", "extra_fields": {"display_in_infowindow": "15"}}, {"id": "4", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/c5b0c90c-f4fe-481d-9fd7-325b46f58b97.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "demaecanフラグ", "comparison": "=", "value": "1"}], "name": "出前館", "extra_fields": {"display_in_infowindow": "23"}}, {"id": "5", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-static/images/skylark/16a23b90-0055-4cdd-bf65-b5cdb0edaf58.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "QR決済（有無）フラグ", "comparison": "=", "value": "1"}], "name": "QR決済対応", "extra_fields": {"display_in_infowindow": "13"}}, {"id": "6", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-static/images/skylark/c91b1e5e-d25f-4b21-b2f1-70cc8bdbdce1.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "全日２４時間フラグ", "comparison": "=", "value": "1"}], "name": "全日24時間", "extra_fields": {"display_in_infowindow": "2", "display_in_detail": "3"}}, {"id": "7", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-static/images/skylark/b17ab33c-c32f-4111-82cf-b0abb179cfc3.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "予約フラグ", "comparison": "=", "value": "1"}], "name": "予約可", "extra_fields": {"display_in_infowindow": "1", "display_in_detail": "1"}}, {"id": "8", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-static/images/skylark/e464aa68-7fde-4a89-96b7-f35583731790.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "クレジット（有無）フラグ", "comparison": "=", "value": "1"}], "name": "クレジット可", "extra_fields": {"display_in_infowindow": "10"}}, {"id": "9", "operation": "AND", "image": {"url": "https://storage.googleap
+  markers = [{"id": "base", "name": "ベースマーカー", "is_show": false, "icon": {"url": "/static/images/icon/default.png"}, "fill_color": "#e10f0f", "stroke_color": "#e10f0f", "is_base": true, "extra_fields": {}, "image": {}, "image_only": false}, {"id": "2", "image": {"url": null}, "data": [{"id": "0101", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/3b30291e-e313-4253-986a-e0a1c9a31528.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "カテゴリ", "comparison": "=", "value": "0101"}], "fill_color": "inherit", "stroke_color": "inherit", "extra_fields": {"brand_prefix": "Caféレストラン", "can_takeout": true, "default_latitude": "35.6587077", "default_longitude": "139.7022544", "default_zoom": null, "header_key": "gusto", "icon": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/d1cbd2c5-0e1d-49ee-bb62-3a27a84b5e20.png"}, "is_yutaiken": true, "list_meta_description": "すかいらーくグループの新店情報（{マーカー名}）をご紹介します。", "list_meta_title": "新店情報（{マーカー名}） | 店舗検索 | すかいらーくグループ", "map_meta_description": "{店舗ジャンル}「{マーカー名}」の店舗情報を検索できます。お店の場所や営業時間などをご案内しています。", "map_meta_title": "トップ | {マーカー名}店舗検索 | すかいらーくグループ", "message": "", "message_link": "", "page_key": "gusto", "point_meta_description": "【店舗検索｜すかいらーくグループ】{店舗名}の住所、電話番号、地図、詳細情報や施設への行き方などを確認できます。", "point_meta_title": "{店舗名} | 店舗検索 | すかいらーくグループ", "top_url": "https://www.skylark.co.jp/gusto/"}, "name": "ガスト", "image_only": true}, {"id": "0102", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/8eb18edc-842f-498d-9cbf-08b1541ae899.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "カテゴリ", "comparison": "=", "value": "0102"}], "fill_color": "inherit", "stroke_color": "inherit", "name": "バーミヤン", "image_only": true, "extra_fields": {"page_key": "bamiyan", "top_url": "https://www.skylark.co.jp/bamiyan/", "header_key": "bamiyan", "icon": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/075dcaa3-1b22-4649-b810-5a080b868133.png"}, "brand_prefix": "中華レストラン", "map_meta_title": "トップ | {マーカー名}店舗検索｜すかいらーくグループ", "map_meta_description": "{店舗ジャンル}「{マーカー名}」の店舗情報を検索できます。お店の場所や営業時間などをご案内しています。", "point_meta_title": "{店舗名} | 店舗検索 | すかいらーくグループ", "point_meta_description": "【店舗検索｜すかいらーくグループ】{店舗名}の住所、電話番号、地図、詳細情報や施設への行き方などを確認できます。", "list_meta_title": "新店情報（{マーカー名}） | 店舗検索｜すかいらーくグループ", "list_meta_description": "すかいらーくグループの新店情報（{マーカー名}）をご紹介します。", "is_yutaiken": true, "can_takeout": true, "default_latitude": "35.6587077", "default_longitude": "139.7022544", "message": "", "message_link": ""}}, {"id": "0119", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/46dd942e-503a-4108-bb13-62c186f62abd.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "カテゴリ", "comparison": "=", "value": "0119"}], "fill_color": "inherit", "str
+  api_key = "AIzaSyCv_JLU2-mK-WWqciNek2W-86FflDhmJ4Y"
+  api_version = "quarterly"
+  initial_theme = "material"
+  iframe = null
+  point_label = "店舗"
+  page_title = "GOGA Store Locator"
+  lang = "ja"
+  preffered_lang = "ja"
+  messages = {"search_place": "ブランド・地名・駅名で探す", "failed_network_connect": "通信に失敗しました", "search_place_zero_result": "場所が見つかりませんでした", "points_found": "<span class='point-count'>{points_count}</span>件見つかりました", "points_found_over": "<span class='point-count'>{points_count}</span>件以上見つかりました", "details": "詳細", "loading": "読み込み中...", "open": "探す", "reset_filters": "条件をクリアする", "points_omitted": "{points_limit}件以上見つかったため、一部を省略しました", "points_not_found": "表示範囲に{point_label}が見つかりません", "open_by_google_maps": "Googleマップで開く", "back_to_map": "店舗検索マップへ戻る", "zoom_outed": "{point_label}を表示するにはズームしてください", "point": "店舗", "get_current_location_timeout": "現在地の取得に失敗しました", "reserve": "予約", "address": "住所", "tel": "電話番号", "current_location": "現在地"}
+  path = {"id": "yutaiken", "config": {"markers": {"key": "page_key", "value": "{path_id}", "description": "page_keyが指定されたfilter_idと一致するマーカーで絞り込む"}, "yutaiken": {"key": "is_yutaiken", "value": true, "show_filtered_only": true, "description": "is_yutaikenがtrueのマーカーで絞り込む"}, "reserve": {"key": "can_reserve", "value": true, "show_filtered_only": true, "description": "席予約が可能なブランド=マーカーで絞り込む"}, "skylark": {"description": "「skylark」でのアクセスを許可する"}}, "filters": [{"id": "0101", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/3b30291e-e313-4253-986a-e0a1c9a31528.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "カテゴリ", "comparison": "=", "value": "0101"}], "fill_color": {}, "stroke_color": {}, "extra_fields": {"brand_prefix": "Caféレストラン", "can_takeout": true, "default_latitude": "35.6587077", "default_longitude": "139.7022544", "default_zoom": null, "header_key": "gusto", "icon": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/d1cbd2c5-0e1d-49ee-bb62-3a27a84b5e20.png"}, "is_yutaiken": true, "list_meta_description": "すかいらーくグループの新店情報（{マーカー名}）をご紹介します。", "list_meta_title": "新店情報（{マーカー名}） | 店舗検索 | すかいらーくグループ", "map_meta_description": "{店舗ジャンル}「{マーカー名}」の店舗情報を検索できます。お店の場所や営業時間などをご案内しています。", "map_meta_title": "トップ | {マーカー名}店舗検索 | すかいらーくグループ", "message": "", "message_link": "", "page_key": "gusto", "point_meta_description": "【店舗検索｜すかいらーくグループ】{店舗名}の住所、電話番号、地図、詳細情報や施設への行き方などを確認できます。", "point_meta_title": "{店舗名} | 店舗検索 | すかいらーくグループ", "top_url": "https://www.skylark.co.jp/gusto/"}, "name": "ガスト", "image_only": true}, {"id": "0102", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/8eb18edc-842f-498d-9cbf-08b1541ae899.png"}, "control": {"type": "button"}, "is_show": true, "conditions": [{"key": "カテゴリ", "comparison": "=", "value": "0102"}], "fill_color": {}, "stroke_color": {}, "name": "バーミヤン", "image_only": true, "extra_fields": {"page_key": "bamiyan", "top_url": "https://www.skylark.co.jp/bamiyan/", "header_key": "bamiyan", "icon": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/075dcaa3-1b22-4649-b810-5a080b868133.png"}, "brand_prefix": "中華レストラン", "map_meta_title": "トップ | {マーカー名}店舗検索｜すかいらーくグループ", "map_meta_description": "{店舗ジャンル}「{マーカー名}」の店舗情報を検索できます。お店の場所や営業時間などをご案内しています。", "point_meta_title": "{店舗名} | 店舗検索 | すかいらーくグループ", "point_meta_description": "【店舗検索｜すかいらーくグループ】{店舗名}の住所、電話番号、地図、詳細情報や施設への行き方などを確認できます。", "list_meta_title": "新店情報（{マーカー名}） | 店舗検索｜すかいらーくグループ", "list_meta_description": "すかいらーくグループの新店情報（{マーカー名}）をご紹介します。", "is_yutaiken": true, "can_takeout": true, "default_latitude": "35.6587077", "default_longitude": "139.7022544", "message": "", "message_link": ""}}, {"id": "0119", "operation": "AND", "image": {"url": "https://storage.googleapis.com/storelocator-v3-stg-static-local/images/skylark/46dd942e-503a-4108-bb13-62c186f62abd.png"}, "
+  query = {"id": null, "config": null, "filter_ids": null}
+  list = {"default": {"description": "新店リスト", "filter": {"use_frontend_filter": false, "listup_points": {"backend_filters": {"conditions": [{"key": "オープン日", "is_extra": true, "comparison": "within_date", "base_date": "today", "min": -180, "max": 30}]}, "backend_order": {"by": [{"key": "オープン日", "is_extra": true}, {"key": "key", "is_extra": false}], "reverse": true}}}, "trigger": {"initialized": true}}}
+  available_paths = ["gusto", "bamiyan", "syabuyo", "yumean", "jonathan", "steak-gusto", "mmcoffee", "karayoshi", "karayoshi", "aiya", "tonkara_tei", "chawan", "la_ohana", "totoyamichi", "grazie-gardens", "hachiro_soba", "ym-shokudo", "miwami", "yutaiken", "reserve", "skylark"]
+  extra_fields = {"skylark": {"order": 3, "title": "すかいらーく全体", "fields": {"message": {"name": "メッセージ", "type": "text", "order": 7, "default": null, "is_public": true, "description": "ブランドページへのアクセス時に表示するメッセージ", "placeholder": "HTMLで入力可"}, "message_link": {"name": "メッセージのリンク先", "type": "link", "order": 8, "default": null, "is_public": true, "description": "メッセージをリンクにする場合はここにURLを記載", "placeholder": "URL"}, "map_meta_title": {"name": "マップのtitle", "type": "string", "order": 1, "default": "トップ | {マーカー名}店舗検索 | すかいらーくグループ", "description": ""}, "list_meta_title": {"name": "新店一覧のtitle", "type": "string", "order": 5, "default": "新店情報（{マーカー名}） | 店舗検索 | すかいらーくグループ", "description": "", "placeholder": "SEO用、metaタグのtitleに使用します"}, "point_meta_title": {"name": "店舗詳細のtitle", "type": "string", "order": 3, "default": "{店舗名} | 店舗検索 | すかいらーくグループ", "description": "", "placeholder": "SEO用、metaタグのtitleに使用します"}, "map_meta_description": {"name": "マップのdesciption", "type": "text", "order": 2, "default": "{プレフィックス}「{マーカー名}」の店舗情報を検索できます。お店の場所や営業時間などをご案内しています。", "description": ""}, "list_meta_description": {"name": "新店一覧のdesciption", "type": "text", "order": 6, "default": "すかいらーくグループの新店情報（{マーカー名}）をご紹介します。", "description": "", "placeholder": "SEO用、metaタグのdescriptionに使用します"}, "point_meta_description": {"name": "店舗詳細のdesciption", "type": "text", "order": 4, "default": "【店舗検索｜すかいらーくグループ】{店舗名}の住所、電話番号、地図、詳細情報や施設への行き方などを確認できます。", "description": "", "placeholder": "SEO用、metaタグのdescriptionに使用します"}}}, "yutaiken": {"order": 2, "title": "優待券", "fields": {"message": {"name": "メッセージ", "type": "text", "order": 7, "default": null, "is_public": true, "description": "ブランドページへのアクセス時に表示するメッセージ", "placeholder": "HTMLで入力可"}, "message_link": {"name": "メッセージのリンク先", "type": "link", "order": 8, "default": null, "is_public": true, "description": "メッセージをリンクにする場合はここにURLを記載", "placeholder": "URL"}, "map_meta_title": {"name": "マップのtitle", "type": "string", "order": 1, "default": "トップ | {マーカー名}店舗検索 | すかいらーくグループ", "description": ""}, "list_meta_title": {"name": "新店一覧のtitle", "type": "string", "order": 5, "default": "新店情報（{マーカー名}） | 店舗検索 | すかいらーくグループ", "description": "", "placeholder": "SEO用、metaタグのtitleに使用します"}, "point_meta_title": {"name": "店舗詳細のtitle", "type": "string", "order": 3, "default": "{店舗名} | 店舗検索 | すかいらーくグループ", "description": "", "placeholder": "SEO用、metaタグのtitleに使用します"}, "map_meta_description": {"name": "マップのdesciption", "type": "text", "order": 2, "default": "{プレフィックス}「{マーカー名}」の店舗情報を検索できます。お店の場所や営業時間などをご案内しています。", "description": ""}, "list_meta_description": {"name": "新店一覧のdesciption", "type": "text", "order": 6, "default": "すかいらーくグループの新店情報（{マーカー名}）をご紹介します。", "description": "", "placeholder": "SEO用、metaタグのdescriptionに使用します"}, "point_meta_description": {"name": "店舗詳細のdesciption", "type": "text", "order": 4, "default": "【店舗検索｜すかいらーくグループ】{店舗名}の住所、電話番号、地図、詳細情報や施設への行き方などを確認できます。", "description": "", "placeholder": "SEO用、metaタグのdescriptionに使用します"}}}, "all_brands": {"order": 1, "title": "全てのブランドに表示", "fields": {"message
+  analytics = {"gtag": {"send_to": "G-VHZ6RBBQJ7"}}
+  now = "2026/12/20 02:27:04"
+  page = "map"
+  selected_markers = ["0101", "0102", "0119", "0104", "0103", "0105", "0201", "0117", "0117s", "0107", "0114", "0110", "0113", "0109", "0106", "0121", "0112", "0111", "0205", "0203", "0204", "0202", "0206", "0207", "0214", "0210", "0212", "0213", "0209", "0208", "0220", "0211", "0401", "0402"]
+  selected_conditions = []
+===== CELLS 22
+  cell xn6c: 2 件
+  cell xn6f: 6 件
+  cell xn6g: 0 件
+  cell xn6u: 3 件
+  cell xn71: 135 件
+  cell xn73: 79 件
+  cell xn74: 163 件
+  cell xn75: 151 件
+  cell xn76: 232 件
+  cell xn77: 333 件
+  cell xn79: 11 件
+  cell xn7d: 55 件
+  cell xn7e: 80 件
+  cell xn7h: 40 件
+  cell xn7k: 87 件
+  cell xn7s: 30 件
+  cell xn4z: 18 件
+  cell xn5p: 0 件
+  cell xn5r: 3 件
+  cell xn6b: 25 件
+  cell xn70: 15 件
+  cell xn72: 23 件
+ニラックス PDF の文字(先頭 4000 字):
+ニラックス（株）店舗一覧 【株主様ご優待券のご利用店舗一覧】 2026年12月15日現在
+岩手県 グランブッフェ 盛岡南 〒020-0866 岩手県盛岡市本宮７－１－１ イオンモール盛岡南 １Ｆ 019-631-1213
+宮城県 グランブッフェ 名取 〒981-1294 宮城県名取市杜せきのした５－３－１ イオンモール名取 １Ｆ 022-382-9478
+秋田県 グランブッフェ 秋田 〒010-1413 秋田県秋田市御所野地蔵田１－１－１ イオンモール秋田 １Ｆ 018-889-6587
+茨城県 デリシュー 水戸内原 〒319-0317 茨城県水戸市内原２－１ イオンモール水戸内原 １Ｆ 029-257-5312
+Buffet the Forest 入間 〒358-8515 埼玉県入間市宮寺３１６９番地 三井アウトレットパーク入間 Ａ棟２Ｆ 04-2935-2160
+THE BUFFET NewMarket イオンレイクタウンkaze 〒343-0828 埼玉県越谷市レイクタウン４－２－２ ＫＡＺＥ ３Ｆ 048-990-1176
+埼玉県 ITALIAN RESORT PERTICA さいたま新都心 〒330-0835 埼玉県さいたま市大宮区北袋町２－１９０ 048-631-1552
+ITALIAN RESORT PERTICA 戸田公園 〒335-0022 埼玉県戸田市上戸田３ー１３－４ 048-434-8130
+THE BUFFET 点心甜心 志木 〒353-0004 埼玉県志木市本町５－８－１４ 048-485-2265
+THE BUFFET New Market 柏の葉 〒277-8518 千葉県柏市若柴１７５ ららぽーと柏の葉 ３Ｆ 04-7135-8791
+デリシュー 成田 〒286-0029 千葉県成田市ウィング土屋２４ イオンモール成田 １Ｆ 0476-24-1195
+ブッフェレストラン 八献 〒261-8535 千葉県千葉市美浜区豊砂１－１ イオンモール幕張新都心 グランドモール ２Ｆ 043-213-7801
+グランブッフェ 千葉ニュータウン 〒270-1350 千葉県印西市中央北３－２ イオンモール千葉ニュータウン １Ｆ 047-640-6630
+Buffet the Forest ららぽーとTOKYO-BAY 〒273-8530 千葉県船橋市浜町２－１－１ ららぽーとＴＯＫＹＯ－ＢＡＹ 南館３Ｆ 047-495-1122
+千葉県
+THE BUFFET 包包點心 市川ニッケコルトンプラザ 〒272-0015 千葉県市川市鬼高１ー１－１ ニッケコルトンプラザ ツムグテラス １F 047-379-2351
+ブッフェレストラン ラフォーレ ホテルグリーンタワー幕張 〒261-0021 千葉県千葉市美浜区ひび野２－１０ー３ ホテルグリーンタワー幕張 １F 043-296-1255
+ITALIAN RESORT PERTICA 柏豊四季 〒277-0863 千葉県柏市豊四季３０３－１０ 047-141-2506
+ITALIAN RESORT PERTICA 船橋 〒273-0003 千葉県船橋市宮本７－１−５ 047-426-6731
+ITALIAN RESORT PERTICA 市川 〒272-0834 千葉県市川市国分１－４－１０ 047-374-9151
+ザ ブッフェリゾート パラディソ ららぽーと 豊洲 〒135-8614 東京都江東区豊洲２－４－９ ららぽーと豊洲 ３Ｆ 03-3534-7052
+BUFFET and CAFE LA MAREA 汐留 〒105-0021 東京都港区東新橋２－１４－２４ 三井ガーデンホテル汐留イタリア街１Ｆ 03-3431-3108
+ＴＨＥ ＢＵＦＦＥＴ ＤＩＮＥＲ 立川立飛 〒190-0015 東京都立川市泉町９３５番地１ ららぽーと立川立飛 １Ｆ 042-540-7175
+THE BUFFET NewMarket むさし村山 〒208-0022 東京都武蔵村山市榎１－１－３ イオンモールむさし村山 １Ｆ 042-590-3561
+Buffet the Forest 南町田グランベリーパーク 〒194-0004 東京都町田市鶴間３－４－１ 南町田グランベリーパーク地下１Ｆ 042-788-0130
+THE BUFFET 點心甜心 南町田グランベリーパーク 〒194-0004 東京都町田市鶴間３ー４ー１ 南町田グランベリーパーク １Ｆ 042-788-8280
+東京都
+ITALIAN RESORT PERTICA 小平 〒187-0032 東京都小平市小川町２－１８１３ 042-348-4141
+ITALIAN RESORT PERTICA 鶴川 〒195-0062 東京都町田市大蔵町１８８ 042-737-7078
+ITALIAN RESORT PERTICA 大泉学園 〒178-0061 東京都練馬区大泉学園町２ー２０－３７ 03-5387-7057
+ITALIAN RESORT PERTICA 三鷹新川 〒181-0004 東京都三鷹市新川３－１－１７ 0422-42-4409
+THE BUFFET 点心甜心 三鷹 〒181-0014 東京都三鷹市野崎３－２４－１１ 0422-39-7300
+ITALIAN RESORT PERTICA 多摩境 〒194-0212 東京都町田市小山町１１５８－１ 042-798-7020
+フェスタガーデン 横浜ワ－ルドポ－タ－ズ 〒231-0001 神奈川県横浜市中区新港２－２－１ 横浜ワールドポーターズ ５Ｆ 045-222-2545
+THE BUFFET NewMarket 京急上大岡 〒233-8556 神奈川県横浜市港南区上大岡西１－６－１ 京急百貨店１０Ｆ 045-848-7353
+BUFFET EX BLUE ららぽーと横浜 〒224-0053 神奈川県横浜市都筑区池辺町４０３５－１ ららぽーと横浜 ２Ｆ 045-929-2635
+THE BUFFET 包包點心 ららぽーと横浜 〒224-0053 神奈川県横浜市都筑区池辺町４０３５ー１ ららぽーと横浜 ３F 045-930-3017
+グランブッフェ橋本 〒252-0146 神奈川県相模原市緑区大山町１－２２ アリオ橋本 ２Ｆ 042-700-6644
+ＴＨＥ ＢＵＦＦＥＴ ＤＩＮＥＲ 海老名 〒243-0436 神奈川県海老名市扇町１３－１ ららぽーと海老名 ４Ｆ 046-236-6600
+神奈川県
+EX BLUE THE BUFFET ラゾーナ川崎 〒212-8576 神奈川県川崎市幸区堀川町７２－１ ラゾーナ川崎 ４Ｆ 044-520-3305
+ITALIAN RESORT PERTICA 港北ニュータウン 〒224-0001 神奈川県横浜市都筑区中川７－１－９ 045-910-1235
+ITALIAN RESORT PERTICA 横浜杉田 〒235-0033 神奈川県横浜市磯子区杉田５－２１－２９ 045-778-3702
+ITALIAN RESORT PERTICA 鎌倉 〒248-0027 神奈川県鎌倉市笛田１－５－１１ 0467-39-1091
+串揚げ・串天ブッフェ くし葉 横浜ワールドポーターズ 〒231-0001 神奈川県横浜市中区新港２－２－１ 横浜ワールドポーターズ ５Ｆ 045-226-3316
+串揚げバイキング くし葉 ららぽーと湘南平塚 〒254-8510 神奈川県平塚市天沼１０－１ ららぽーと湘南平塚１Ｆ 0463-25-5155
+新潟県 THE BUFFET New Market 新潟亀田インター 〒950-0150 新潟県新潟市江南区下早通柳田１－１－１ イオンモール新潟亀田インター １F 025-382-8540
+富山県 グランブッフェ 高岡 〒933-0813 富山県高岡市下伏間江３８３ イオンモール高岡 １Ｆ 0766-32-1155
+岐阜県 アソート 各務原 〒504-0943 岐阜県各務原市那加萱場町３－８ イオンモール各務原 １Ｆ 058-375-3004
+すうぷ 静岡パルコ 〒420-0852 静岡県静岡市葵区紺屋町６－７ 静岡パルコ ２F 054-275-5532
+静岡県
+串揚げバイキング くし葉 新静岡セノバ 〒420-8508 静岡県静岡市葵区鷹匠1丁目1－1 新静岡セノバ ５F 054-270-3090
+フェスタガーデン 熱田 〒456-8763 愛知県名古屋市熱田区六野１－２－１１ イオンモール熱田 ４Ｆ 052-883-6713
+ナチュラルブッフェ てとてファーム mozoワンダーシティ 〒452-0817 愛知県名古屋市西区二方町４０番 mozoワンダーシティ １Ｆ 052-501-5016
+愛知県 Buffet the Forest ららぽーと名古屋みなとアクルス 〒455-8501 愛知県名古屋市港区港明２－３－２ ららぽーと名古屋みなとアクルス １F 052-659-2015
+グランブッフェ 東浦 〒470-2102 愛知県知多郡東浦町大字緒川字旭１３－２ イオンモール東浦 １Ｆ 0562-82-3263
+EX BLUE THE BUFFET ららぽーと愛知東郷 〒470-0186 愛知県愛知郡東郷町東郷中央土地区画整理事業６２街区１・３ ららぽーと愛知東郷１F 0561-37-0555
+BUFFET EX BLUE 鶴見緑地 〒538-0053 大阪府大阪市鶴見区鶴見４－１７－１ イオンモール鶴見緑地 ４Ｆ 06-6914-
+===== 会社コード, カテゴリ, ブランド -> 件数
+  (None, '0101', 'ガスト'): 286
+  (None, '0102', 'バーミヤン'): 159
+  (None, '0103', 'ジョナサン'): 116
+  (None, '0104', '夢庵'): 72
+  (None, '0105', 'ステーキガスト'): 15
+  (None, '0106', 'グラッチェガーデンズ'): 2
+  (None, '0107', '藍屋'): 18
+  (None, '0109', '魚屋路'): 19
+  (None, '0110', 'chawan'): 12
+  (None, '0112', 'ゆめあん食堂'): 2
+  (None, '0113', 'ラ・オハナ'): 11
+  (None, '0114', 'とんから亭'): 4
+  (None, '0117', 'から好し'): 18
+  (None, '0119', 'しゃぶ葉'): 88
+  (None, '0121', '八郎そば'): 4
+  (None, '0201', 'むさしの森珈琲'): 25
+  (None, '0201', 'むさしの森Diner'): 2
+  (None, '0202', 'フォレスト'): 1
+  (None, '0203', 'ニューマーケット'): 2
+  (None, '0204', 'フェスタガーデン'): 1
+  (None, '0205', 'グランブッフェ'): 1
+  (None, '0206', '包包點心'): 1
+  (None, '0207', '點心甜心'): 1
+  (None, '0209', 'くし葉'): 2
+  (None, '0210', 'ダイナー'): 2
+  (None, '0211', 'ペルティカ'): 8
+  (None, '0214', '点心甜心'): 1
+  (None, '0220', 'エクスブルー'): 2
+  (None, '0220', 'パラディソ'): 1
+  (None, '0220', 'ラマレーア'): 1
+  (None, '0301', 'フロプレステージュ'): 52
+  (None, '0301', 'カフェ'): 1
+  (None, '0401', 'トマト&オニオン'): 3
+  (None, '0402', 'じゅうじゅうカルビ'): 10
+  (None, '0501', '資さんうどん'): 14
+  (None, '0601', 'しんぱち食堂'): 48
+  (None, '0602', '炭火焼和めし処'): 2
+  (None, '0602', '炉端焼き和めし処'): 1
+===== 1 件目の extra_fields のキー: 削除フラグ, コード, カテゴリ, 電話番号, 検索キーワード, オープン日, 備考（最上部）, 平日, 土曜日, 日曜・祝日, 営業時間について, 駐車場（有無）フラグ, 全日２４時間フラグ, クレジット（有無）フラグ, 電子マネー（有無）フラグ, ｗｉ－ｆｉ（有無）フラグ, 駐車場（有無）, エレベーターフラグ, 身障者用駐車場フラグ, 車椅子対応フラグ, パーティーフラグ, おむつ替え台フラグ, 座敷フラグ, 小上がりフラグ, 個室フラグ, 予約フラグ, コンセント席フラグ, カウンター席フラグ, 多目的トイレフラグ, ペット同伴可, 完全禁煙フラグ, SS綿菓子フラグ, SSワッフルフラグ, メニュー情報（ご予約）PC用, メニュー情報（ご予約）SP用, メニュー情報（アレルギー情報）PC用, メニュー情報（アレルギー情報）SP用, バナー（地図下）PC用, バナー（地図下）SP用, バナー（上部）PC用, バナー（上部）SP用, 宅配フラグ, ubereatsフラグ, 持ち帰りフラグ, QR決済（有無）フラグ, デジタルメニューブック（有無）フラグ, から好し併設店（有無）フラグ, SBOM用業態コード, サービスロボット（有無）フラグ, 飲茶食べ放題（有無）フラグ, 飲茶セット（有無）フラグ, Go To Eat（有無）フラグ, demaecanフラグ, プライスパターンバナーPC用, プライスパターンバナーSP用, メニューURL, Web予約サイトURL, 画像No, 栄養成分表示（有無）フラグ
