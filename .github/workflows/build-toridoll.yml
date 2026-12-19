@@ -1,0 +1,47 @@
+# トリドールの株主優待対象店舗の一覧(data/stores/トリドール.csv)を公式の店舗検索から作り直す。
+# - 手動: Actions タブ → build-toridoll → Run workflow
+# - 自動: scripts/build_toridoll.py を変えて push したとき / 毎月 6 日
+name: build-toridoll
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "試しに先頭 N 件だけ(0 で全部)"
+        required: false
+        default: "0"
+  schedule:
+    - cron: "0 1 6 * *"   # 毎月 6 日 10:00 JST
+  push:
+    paths:
+      - scripts/build_toridoll.py
+      - .github/workflows/build-toridoll.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-toridoll-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: build
+        env:
+          LIMIT: ${{ inputs.limit || '0' }}
+        run: python scripts/build_toridoll.py --limit "$LIMIT"
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "トリドールの店舗一覧を作り直し(build-toridoll)"
+          git push
