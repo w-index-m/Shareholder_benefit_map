@@ -22,6 +22,10 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+PREFS = ("北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 "
+         "新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 "
+         "奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 "
+         "熊本県 大分県 宮崎県 鹿児島県 沖縄県").split()
 UA = "ShareholderBenefitMap/7.0 (+https://github.com/w-index-m/shareholder_benefit_map)"
 INTERVAL = 2.0
 _last = 0.0
@@ -95,6 +99,8 @@ def canly(host: str, co: str):
     base = f"https://{host}"
     top = get(base + "/").decode("utf-8", "ignore")
     prefs = sorted(set(re.findall(r'href="(/%[0-9A-F%]+/)"', top)))
+    if not prefs:  # 都道府県へのリンクが無いサイトは 47 都道府県を順に試す
+        prefs = ["/" + urllib.parse.quote(n) + "/" for n in PREFS]
     print(f"{host}: 都道府県 {len(prefs)}", flush=True)
     allshops, problems = {}, []
     for p in prefs:
@@ -128,21 +134,32 @@ def joyfull():
     top = get("https://www.joyfull.co.jp/shop").decode("utf-8", "ignore")
     codes = sorted({int(c) for c in re.findall(r"shop\?prefecture=(\d+)", top)})
     items = {}
+    pat = r'<a href="https://www\.joyfull\.co\.jp/shop/(\d+)"[^>]*class="result-shop-item"([^>]*)>'
     for c in codes:
-        html = get(f"https://www.joyfull.co.jp/shop?prefecture={c}").decode("utf-8", "ignore")
-        n = 0
-        for m in re.finditer(r'<a href="https://www\.joyfull\.co\.jp/shop/(\d+)"[^>]*class="result-shop-item"([^>]*)>', html):
-            attrs = dict(re.findall(r'(data-[a-z-]+)="([^"]*)"', m.group(2)))
-            attrs["id"] = m.group(1)
-            attrs["pref_code"] = c
-            items[m.group(1)] = attrs
-            n += 1
-        cnt = re.search(r"(\d+)\s*</[^>]+>\s*<[^>]+>\s*件の店舗", html)
-        print(f"  pref {c}: {n} 件 (表示 {cnt.group(1) if cnt else '?'})", flush=True)
+        n, pg = 0, 1
+        while pg <= 30:
+            url = f"https://www.joyfull.co.jp/shop?prefecture={c}" + (f"&page={pg}" if pg > 1 else "")
+            body = get(url)
+            save(out / "list" / f"{c:02d}_{pg}.html.gz", body)
+            html = body.decode("utf-8", "ignore")
+            new = 0
+            for m in re.finditer(pat, html):
+                if m.group(1) not in items:
+                    new += 1
+                attrs = dict(re.findall(r'(data-[a-z-]+)="([^"]*)"', m.group(2)))
+                attrs["id"] = m.group(1)
+                attrs["pref_code"] = c
+                items[m.group(1)] = attrs
+            n += new
+            if new == 0 or new < 10:
+                break
+            pg += 1
+        print(f"  pref {c}: {n} 件 ({pg} ページ)", flush=True)
     print(f"ジョイフル 一覧 {len(items)}", flush=True)
     out.mkdir(parents=True, exist_ok=True)
     (out / "list.json").write_text(json.dumps(list(items.values()), ensure_ascii=False))
-    for i, sid in enumerate(sorted(items, key=int), 1):
+    done = set(Path("fetchers/fivec_joyfull_done.txt").read_text().split()) if Path("fetchers/fivec_joyfull_done.txt").exists() else set()
+    for i, sid in enumerate(sorted(set(items) - done, key=int), 1):
         save(out / "detail" / f"{sid}.html.gz", get(f"https://www.joyfull.co.jp/shop/{sid}"))
         if i % 100 == 0:
             print(f"  詳細 {i}/{len(items)}", flush=True)
@@ -207,10 +224,33 @@ def pages(d: str, urls: list[str]):
     (out / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1))
 
 
+def geocode(inp: str):
+    """fivec_geo_in.csv(キー,都道府県,住所)の緯度経度を scripts/geocode.py で引く。"""
+    import csv
+    sys.path.insert(0, "scripts")
+    sys.path.insert(0, ".")
+    from geocode import Geocoder
+    g = Geocoder()
+    rows = list(csv.DictReader(open(inp, encoding="utf-8")))
+    out = Path("out/geo")
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "geo_out.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["キー", "緯度", "経度"])
+        for i, r in enumerate(rows, 1):
+            lat, lon = g.lookup(r["都道府県"], r["住所"])
+            w.writerow([r["キー"], lat, lon])
+            if i % 50 == 0:
+                print(f"  緯度経度 {i}/{len(rows)}", flush=True)
+                f.flush()
+
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == "canly":
         canly(*args)
+    elif cmd == "geocode":
+        geocode(args[0])
     elif cmd == "pages":
         pages(args[0], args[1:])
     else:
