@@ -1,0 +1,15 @@
+name: yoshinoya-tmp
+on:
+  push:
+    branches: [claude/yoshinoya-fetch-tmp]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: python tools/discover.py
