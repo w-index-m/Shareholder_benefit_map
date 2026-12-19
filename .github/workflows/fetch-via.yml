@@ -4,10 +4,8 @@ name: fetch-via
 
 on:
   workflow_dispatch:
-  # 既定のブランチに入る前に試せるよう、この作業ブランチへの push でも動かす(マージ前に外す)
-  push:
-    branches: [claude/via-stores]
-    paths: [fetchers/via.py, .github/workflows/fetch-via.yml]
+  schedule:
+    - cron: "0 2 5 * *"   # 毎月 5 日 11:00 JST(公式 PDF が更新されていれば取り直す)
 
 permissions:
   contents: write
