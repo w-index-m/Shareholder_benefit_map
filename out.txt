@@ -1,0 +1,57 @@
+total(all) {'total': 2796, 'offset': 0, 'limit': 1}
+total(d1) {'total': 2796, 'offset': 0, 'limit': 1}
+pref 1 total 42 collected 42
+pref 2 total 15 collected 57
+pref 3 total 11 collected 68
+pref 4 total 39 collected 107
+pref 5 total 11 collected 118
+pref 6 total 9 collected 127
+pref 7 total 19 collected 146
+pref 8 total 34 collected 180
+pref 9 total 26 collected 206
+pref 10 total 21 collected 227
+pref 11 total 121 collected 348
+pref 12 total 98 collected 446
+pref 13 total 1283 collected 1729
+pref 14 total 130 collected 1859
+pref 15 total 18 collected 1877
+pref 16 total 14 collected 1891
+pref 17 total 13 collected 1904
+pref 18 total 9 collected 1913
+pref 19 total 5 collected 1918
+pref 20 total 19 collected 1937
+pref 21 total 26 collected 1963
+pref 22 total 43 collected 2006
+pref 23 total 121 collected 2127
+pref 24 total 20 collected 2147
+pref 25 total 17 collected 2164
+pref 26 total 45 collected 2209
+pref 27 total 169 collected 2378
+pref 28 total 73 collected 2451
+pref 29 total 18 collected 2469
+pref 30 total 17 collected 2486
+pref 31 total 8 collected 2494
+pref 32 total 7 collected 2501
+pref 33 total 30 collected 2531
+pref 34 total 46 collected 2577
+pref 35 total 15 collected 2592
+pref 36 total 9 collected 2601
+pref 37 total 27 collected 2628
+pref 38 total 27 collected 2655
+pref 39 total 5 collected 2660
+pref 40 total 57 collected 2717
+pref 41 total 5 collected 2722
+pref 42 total 9 collected 2731
+pref 43 total 18 collected 2749
+pref 44 total 8 collected 2757
+pref 45 total 5 collected 2762
+pref 46 total 8 collected 2770
+pref 47 total 26 collected 2796
+keys ['address_code', 'address_name', 'business_hours_flag', 'categories', 'code', 'coord', 'details', 'external_code', 'external_url', 'last_update', 'list_no', 'name', 'phone', 'postal_code', 'status']
+  coord dict 
+  categories list 
+  details list 
+categories [(('01', '吉野家'), 1301), (('0101', '吉野家'), 1284), (('0101001', '吉野家'), 684), (('0101002', 'クッキング＆コンフォート'), 563), (('02', 'はなまるうどん'), 404), (('0201', 'はなまるうどん'), 371), (('03', 'その他'), 105), (('0302', 'ウィズリンク'), 43), (('0101004', 'テイクアウト・デリバリー専門店'), 37), (('0202', 'その他うどん店'), 31), (('0305', 'キラメキノ未来'), 25), (('0302001', 'ばり嗎'), 24), (('0202001', 'うまげな'), 18), (('0103', '吉野家×はなまるうどん'), 17), (('0302002', 'とりの助'), 15), (('0304', 'せたが屋（株主優待券利用不可）'), 14), (('0303', 'スターティングオーバー'), 13), (('0301', 'その他業態'), 10), (('0303001', 'カレーうどん千吉'), 10), (('0202003', '讃岐うどんの心 つるさく'), 8), (('0301001', 'かるびのとりこ'), 6), (('0304001', 'せたが屋'), 5), (('0302003', '風雲丸'), 4), (('0202005', '竹清'), 3), (('0304002', 'ひるがお'), 3), (('0303003', '肉あんかけチャーハン炒王（チャオ）'), 2), (('0301002', 'もう〜とりこ'), 2), (('0203001', 'カヤバール'), 2), (('0203', 'バル業態'), 2), (('0304006', '極上中華そば福味'), 2), (('0202002', 'さぬき麺屋'), 1), (('0304004', '俺式純'), 1), (('0304007', 'ラーメン家がんくろ'), 1), (('0303002', '鶏千'), 1), (('0301004', 'ゴッドカツ'), 1), (('0304005', '中華そばふくもり'), 1), (('0304010', '中華そば いま瀬'), 1), (('0202004', '讃岐うどん高松勅使'), 1), (('0301003', 'でいから'), 1)]
+details [((None, None), 2796)]
+detail-keys {'texts', 'flags'}
+item-subkeys {'code': 'str', 'name': 'str', 'phone': 'str', 'address_name': 'str', 'address_code': 'str', 'postal_code': 'str', 'coord': ['lat', 'lon'], 'status': 'str', 'list_no': 'int', 'external_url': 'str', 'external_code': 'str', 'categories': ['code', 'image_path', 'last_update', 'level', 'name'], 'details': ['flags'], 'last_update': 'str', 'business_hours_flag': 'bool'}
