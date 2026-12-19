@@ -1,0 +1,121 @@
+robots 200
+User-agent: Slurp
+Crawl-delay: 1
+
+User-agent: Applebot
+Crawl-delay: 5
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: *
+Allow: /royal-gr/
+Allow: /nantobank/
+Allow: /taiyakan/
+Allow: /ync/
+Allow: /tsukubabank/
+Allow: /alpha/
+Allow: /toshu/
+Allow: /bankoftoyama/
+Allow: /superhotel/
+Allow: /aeonbank/
+Allow: /info/
+Allow: /api/
+Allow: /resources/
+Allow: /*.xml$
+Allow: /albion/
+Allow: /garden/
+Allow: /nitori/
+Allow: /oticon/
+Allow: /aeonbank-branch/
+Allow: /aga-news/
+Allow: /bridgestone-cycle/
+Allow: /bridgestone-cycle_activeshop/
+Allow: /bridgestone-cycle_dome/
+Allow: /hinin-style/
+Allow: /eki/
+Allow: /kicona/
+Allow: /matsuyafoods/
+Allow: /saishin/
+Allow: /sevenbank/
+Allow: /yrc-client/
+Allow: /ufs/
+Allow: /tohoku-bank/
+Allow: /okashin-tenpo/
+Allow: /okashin-atm/
+Allow: /minel-cc/
+Allow: /acomn
+list 200 305402
+scripts {'//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/xdrjs/xdr.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/html5shiv.min.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/jsrender/1.0pre35/jsrender.min.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/intersectionObserver.min.js', 'https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/viewport-extra.min.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/viewport-units-buggyfill/viewport-units-buggyfill.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/iframeResizer.contentWindow.min.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/bootstrap/3.2.0/js/bootstrap.min.js', 'https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/include.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/jquery.inview/1.1.2/jquery.inview.min.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/html5jp/dom/getElementsByClassName.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/sie.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/jquery/3.7.1/jquery-3.7.1.min.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/shufoo/asp_chirashi_list.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/es5-shim.min.js', 'https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/geniee_search.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/jquery-resize/v1.1/jquery.ba-resize.min.js', 'https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/scroll-hint.min.js', 'https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/function.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/qrcodejs/qrcode.min.js', '//stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/json3.min.js'}
+html-api //stores.yoshinoya-holdings.com/yoshinoya-holdings/api/proxy1/route
+html-api //stores.yoshinoya-holdings.com/yoshinoya-holdings/api/proxy2/shop/count/address
+html-api //stores.yoshinoya-holdings.com/yoshinoya-holdings/api/proxy2/shop/list
+param c_d
+param c_d10
+param c_d11
+param c_d12
+param c_d9
+ctx     getJsonData("//stores.yoshinoya-holdings.com/yoshinoya-holdings/api/proxy1/route", data, function(json) {
+ctx         if (signatureMatch && /\/api\/(proxy2|proxy_hmd)(\/|$)/.test(url)) {
+ctx          if(originalOptions.type.toLowerCase() == 'get' && options.url.indexOf('api/proxy1') === -1){
+ctx                 getJsonData('//stores.yoshinoya-holdings.com/yoshinoya-holdings/api/proxy2/shop/list', navitimeModalMap.params, function (json) {
+ctx         getJsonData("//stores.yoshinoya-holdings.com/yoshinoya-holdings/api/proxy2/shop/list", Object.assign(replacedParam, newCoordMap), function(json) {
+ctx     var url = "//stores.yoshinoya-holdings.com/yoshinoya-holdings/api/proxy2/shop/count/address",
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/xdrjs/xdr.js 1548
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/html5shiv.min.js 2636
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/jsrender/1.0pre35/jsrender.min.js 22856
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/intersectionObserver.min.js 9102
+js 200 https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/viewport-extra.min.js 1646
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/viewport-units-buggyfill/viewport-units-buggyfill.js 15588
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/iframeResizer.contentWindow.min.js 8737
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/bootstrap/3.2.0/js/bootstrap.min.js 31819
+  js-api ).load(this.options.remote,a.proxy(function(){this.$element.trigger(
+  js-api +this.type,this.options.selector,a.proxy(this.enter,this)),this.$element.on(i+
+  js-api +this.type,this.options.selector,a.proxy(this.leave,this))}}this.options.selector?this._options=a.extend({},this.options,{trigger:
+  js-api ,a.proxy(d,this)).emulateTransitionEnd(350):d.call(this)}}},c.prototype.toggle=function(){this[this.$element.hasClass(
+  js-api ,a.proxy(function(a){27==a.which&&this.hide()},this)):this.isShown||this.$element.off(
+  js-api ,a.proxy(function(a){a.target===a.currentTarget&&(
+  js-api ,a.proxy(function(a){this.$element[0]===a.target||this.$element.has(a.target).length||this.$element.trigger(
+  js-api ,a.proxy(g,this)).emulateTransitionEnd(350)[f](this.$element[0][h])}}},c.prototype.hide=function(){if(!this.transitioning&&this.$element.hasClass(
+  js-api ,a.proxy(this.cycle,this))};c.VERSION=
+  js-api ,a.proxy(this.hideModal,this)).emulateTransitionEnd(300):this.hideModal())},c.prototype.enforceFocus=function(){a(document).off(
+  js-api ,a.proxy(this.keydown,this)),this.$indicators=this.$element.find(
+  js-api ,a.proxy(this.pause,this)).on(
+  js-api ,d[e]()),d[e](null==f[b]?this.options[b]:f[b]),setTimeout(a.proxy(function(){
+  js-api click.bs.affix.data-api
+  js-api click.bs.alert.data-api
+  js-api click.bs.button.data-api
+  js-api click.bs.carousel.data-api
+  js-api click.bs.collapse.data-api
+  js-api click.bs.dropdown.data-api
+  js-api click.bs.modal.data-api
+  js-api click.bs.tab.data-api
+  js-api keydown.bs.dropdown.data-api
+  js-api load.bs.scrollspy.data-api
+  js-api scroll.bs.affix.data-api
+js 200 https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/include.js 9485
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/jquery.inview/1.1.2/jquery.inview.min.js 1439
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/html5jp/dom/getElementsByClassName.js 4273
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/sie.js 152959
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/jquery/3.7.1/jquery-3.7.1.min.js 87532
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/shufoo/asp_chirashi_list.js 71498
+  js-api );this._json.get(SHUFOO.ASP.getServer()+SHUFOO.ASP.CONFIG.api_path+
+  js-api ,api_path:
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/es5-shim.min.js 14315
+js 200 https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/geniee_search.js 7753
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/jquery-resize/v1.1/jquery.ba-resize.min.js 1098
+js 200 https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/scroll-hint.min.js 8420
+js 200 https://images.pkg.navitime.co.jp/citrus/525/header_footer/js/function.js 15286
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/qrcodejs/qrcode.min.js 19927
+js 200 https://stores.yoshinoya-holdings.com/yoshinoya-holdings/resources/js/json3.min.js 8145
+detail 200 368025
+dctx         position: relative;
+dctx     position: relative;
+dctx     position:relative;
+dctx     position:relative;
+dctx /*       transform: translate(.5rem, -0.4rem);*/
+dctx     position:relative;
+dctx     transform: translateX(-3.5rem);
+dctx      position: relative;
+dctx     transform: translate(73%, 50%);
+dctx     transform: translate(73%, 50%);
