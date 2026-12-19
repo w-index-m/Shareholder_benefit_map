@@ -192,6 +192,9 @@ def main():
         for s in stores:
             print(s)
         return
+    if len(stores) < len(codes) * 0.8:
+        print("読み取れた店舗が少なすぎます。ページの形が変わった可能性があるので CSV は変えません。")
+        sys.exit(1)
 
     if not a.no_geocode:
         from geocode import Geocoder
