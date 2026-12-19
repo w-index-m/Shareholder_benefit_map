@@ -1,0 +1,39 @@
+# ヴィアの公式「株主割引券」利用可能店舗一覧 PDF から data/stores/ヴィア.csv を作り直してコミットする。
+# 手動: Actions タブ → fetch-via → Run workflow
+name: fetch-via
+
+on:
+  workflow_dispatch:
+  # 既定のブランチに入る前に試せるよう、この作業ブランチへの push でも動かす(マージ前に外す)
+  push:
+    branches: [claude/via-stores]
+    paths: [fetchers/via.py, .github/workflows/fetch-via.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-via-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pdfplumber
+      - name: fetch
+        run: python fetchers/via.py
+      - name: commit
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "ヴィアの店舗一覧を作り直し(fetch-via)"
+          git push
