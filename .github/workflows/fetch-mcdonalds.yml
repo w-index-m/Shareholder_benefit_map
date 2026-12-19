@@ -1,0 +1,49 @@
+# マクドナルド公式の店舗検索から data/stores/マクドナルド.csv を作り直してコミットする。
+# 手動: Actions タブ → fetch-mcdonalds → Run workflow
+name: fetch-mcdonalds
+
+on:
+  workflow_dispatch:
+    inputs:
+      prefs:
+        description: "都道府県コード(空白区切り。13=東京都 14=神奈川県)"
+        default: "13 14"
+      limit:
+        description: "試しに先頭 N 件だけ(0 なら全部。CSV は書かない)"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-mcdonalds-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: fetch
+        env:
+          PREFS: ${{ inputs.prefs }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          if [ "$LIMIT" != "0" ]; then
+            python fetchers/mcdonalds.py --prefs $PREFS --limit "$LIMIT" --dump
+          else
+            python fetchers/mcdonalds.py --prefs $PREFS
+          fi
+      - name: commit
+        if: inputs.limit == '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "マクドナルドの店舗一覧を作り直し(fetch-mcdonalds)"
+          git push

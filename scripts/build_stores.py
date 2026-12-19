@@ -96,6 +96,10 @@ def main():
 
     companies = read_csv(COMPANIES_CSV)
     targets = [c for c in companies if not a.company or c["会社"] == a.company]
+    # 店舗一覧が PDF でない会社(例: マクドナルドは Web の店舗検索から fetchers/ で取る)は飛ばす
+    targets = [c for c in targets
+               if c.get("店舗一覧URL", "").lower().split("?")[0].endswith(".pdf")
+               or print(f"== {c['会社']} == PDF ではないので飛ばします")]
     if not targets:
         ap.error(f"companies.csv に「{a.company}」がありません")
 
