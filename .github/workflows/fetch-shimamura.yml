@@ -1,0 +1,47 @@
+# 一時的: しまむら優待の対象店舗を取得(結果は暗号化。公開リポジトリに読める形で残さない)
+name: fetch-shimamura
+on:
+  push:
+    branches: [claude/shimamura-fetch]
+    paths: [.github/workflows/fetch-shimamura.yml, fetchers/shimamura_fetch.py]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      MODE: probe
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: |
+          mkdir out
+          python3 fetchers/shimamura_fetch.py out $MODE 2>&1 | tail -60
+          du -sh out; ls out | wc -l
+      - name: encrypt and push
+        if: always()
+        run: |
+          cat > pub.pem <<'PUB'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsngCjogRHFLNzH9ztq+6
+          pbzGdyX809pSQCiJelMUPVm81DcNd+K7JQwZgnPnhIKAhiZGdJvWeWp4J4zVpiQc
+          G3oPIt927wkkAgO/yCoRJEjLOmAVbboBQROUC9M3tR/311rAC1jUJcb+bXPhEsdl
+          YbeY0oZUXsJlU/7YeZH+pydt5F4wubhmETgZ7NsX3KjBzAyZLQ1TDoXOweeZMgrd
+          Pzq/j7+j8P4/lPF7bt8C2a6h5BRppnJx7PnNOGSqeAEzt2sgDJ2BRimW0qZ/9Tql
+          sFUcRQA/n5dwZBdW+ENnTJnvkqgqSBm9Ju5m7bynCnG1Lo1bXPjiL17IXxKmRUmI
+          6Qphs5ePHcmGAfa6bg1wP7bsNlqUvEqttBAX1zaR4YTfRbgIV3lBXmJ4sbeDaG01
+          l8JTRY8BI7PsZjYfgh0wJcAZhvg5EQfjQ96QEl8MVGOYI4neOlE3mcP8hcXbY789
+          lfjCKpDGWc1WYzvF/DCOO0wD+AzubNoE6OzgiPEKzeSNAgMBAAE=
+          -----END PUBLIC KEY-----
+          PUB
+          sed -i 's/^ *//' pub.pem
+          tar czf data.tgz out
+          openssl rand -hex 32 > k.bin
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in data.tgz -out data.tgz.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.bin.enc
+          rm k.bin data.tgz
+          mkdir enc && mv data.tgz.enc k.bin.enc enc/ && cd enc
+          git init -q -b shimamura-enc && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "encrypted fetch $MODE"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shimamura-enc:claude/shimamura-enc
