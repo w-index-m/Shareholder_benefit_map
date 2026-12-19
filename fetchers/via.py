@@ -6,7 +6,7 @@ fetchers/via.py
   PDF は都道府県別の表(会社名・ブランド名・店舗名・住所・TEL)。表の見出しの位置で列を分ける。
 - PDF に載っている店はすべて「可」。券売機設置店舗・テイクアウトは対象外(notes に書く)。
 - 緯度経度は scripts/geocode.py(国土地理院 → Nominatim、控えは data/geocode_cache.csv)。
-- アクセスは PDF 1 件だけ。robots.txt は「Allow: /」。
+- アクセスは優待のページと PDF の 2 件だけ(2 秒あける)。PDF の場所は優待のページのリンクから探す。robots.txt は「Allow: /」。
 
 使い方:
     python fetchers/via.py                 # PDF を取得して作り直す
@@ -20,7 +20,9 @@ import datetime as dt
 import io
 import re
 import sys
+import time
 import unicodedata
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -79,17 +81,34 @@ def parse(data: bytes) -> tuple[list[dict], dict]:
     return stores, {"as_of": as_of, "notes": notes}
 
 
+def find_pdf_url(page_html: str) -> str:
+    """優待のページから「株主割引券」ご利用可能店舗一覧の PDF を探す(無ければ PDF_URL)。"""
+    m = re.search(r'href="([^"]+\.pdf)"[^>]*>[^<]*「株主割引券」ご利用可能店舗一覧', page_html)
+    return urllib.parse.urljoin(BENEFIT_URL, m.group(1)) if m else PDF_URL
+
+
+def get(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdf")
     ap.add_argument("--no-geocode", action="store_true")
     a = ap.parse_args()
+    pdf_url = PDF_URL
     if a.pdf:
         data = Path(a.pdf).read_bytes()
     else:
-        req = urllib.request.Request(PDF_URL, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = r.read()
+        try:
+            pdf_url = find_pdf_url(get(BENEFIT_URL).decode("utf-8", "ignore"))
+        except Exception as e:
+            print(f"優待のページを読めないので既定の PDF を使う: {e}")
+        time.sleep(2)
+        data = get(pdf_url)
+        print(f"PDF: {pdf_url}")
     stores, meta = parse(data)
     nos = [s.pop("_no") for s in stores]
     bad = [s for s in stores if not (s["都道府県"] and s["電話番号"] and s["ブランド"])]
@@ -118,7 +137,7 @@ def main():
     print(f"緯度経度あり {got}/{len(stores)}")
 
     write_csv(STORES_DIR / f"{COMPANY}.csv", stores, STORE_COLUMNS)
-    notes = [f"出典: {PDF_URL}({BENEFIT_URL})", f"基準日: {meta['as_of']}"] + meta["notes"] + [
+    notes = [f"出典: {pdf_url}({BENEFIT_URL})", f"基準日: {meta['as_of']}"] + meta["notes"] + [
         "テイクアウトではご利用いただけません(公式の「よくあるお問合せ」)。",
         "1 回のご飲食代金 1,000 円(税込)ごとに 1 枚(500 円割引)。ジェフグルメカード以外の割引との併用不可。",
     ]
