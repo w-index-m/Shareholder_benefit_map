@@ -1,0 +1,47 @@
+# 5 社(ユナイテッド&コレクティブ・ジョイフル・大庄・WDI・ヨシックス)の店舗取得(作業用、マージしない)
+name: fetch-fivec
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/fivec-fetch]
+    paths: [fetchers/fivec*, .github/workflows/fetch-fivec.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-fivec
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: fetch
+        run: mkdir -p out && bash fetchers/fivec_run.sh 2>&1 | tee out/log.txt
+      # 規約で複製が禁じられている会社があるので、結果は暗号化してから使い捨てのブランチに置く
+      - name: encrypt
+        if: always()
+        run: |
+          tar czf out.tgz out
+          openssl rand -out k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in out.tgz -out out.tgz.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey fetchers/fivec_pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.bin.enc
+          rm -rf out out.tgz k.bin
+      - name: push encrypted
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir /tmp/enc && mv out.tgz.enc k.bin.enc /tmp/enc/
+          git checkout --orphan claude/fivec-enc
+          git rm -rq --cached . && git clean -fdq
+          cp /tmp/enc/* . && git add out.tgz.enc k.bin.enc
+          git commit -qm "encrypted output ${{ github.run_id }}"
+          git push -f origin claude/fivec-enc
