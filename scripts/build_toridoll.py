@@ -198,6 +198,7 @@ def main() -> int:
             out += [f"{k} = {v}" for k, v in metas(page).items()]
             out += ["--- text"] + text_of(page).splitlines()[:150]
             out += ["--- parsed", repr(parse(u, page))]
+        NOTES.parent.mkdir(parents=True, exist_ok=True)
         Path(ROOT, "data", "notes", "_probe.txt").write_text("\n".join(out), encoding="utf-8")
         return 0
 
