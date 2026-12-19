@@ -63,9 +63,11 @@ BRANDS = [
     ("晩杯屋", "晩杯屋"),
     ("ずんどう屋", "ラー麺ずんどう屋"), ("ずんどうや", "ラー麺ずんどう屋"),
     ("コッペ", "焼きたてコッペ製パン"),
-    ("譚仔", "譚仔三哥米線"), ("タムジャイ", "譚仔三哥米線"), ("tamjai", "譚仔三哥米線"),
+    ("譚仔麻辣湯", "譚仔麻辣湯"), ("譚仔", "譚仔三哥米線"), ("タムジャイ", "譚仔三哥米線"), ("tamjai", "譚仔三哥米線"),
     ("いぶきうどん", "いぶきうどん"), ("ふたば製麺", "ふたば製麺"),
-    ("うどん山口", "うどん山口"),
+    ("伊吹うどん", "いぶきうどん"), ("うどん山口", "うどん山口"),
+    ("palm wagon", "PALM WAGON"), ("knows coffee", "KNOWS COFFEE"),
+    ("goodness", "goodNess"),
 ]
 
 # 公式の株主優待ページ(2026-12-20 に確認)にある「ご利用いただけない店舗」。
@@ -82,6 +84,14 @@ EXCLUDED = [
 ] + [
     ("うどん山口", s) for s in ["伊予三島", "七尾", "安中"]
 ]
+
+# 公式の対象外一覧の店舗と同じか、店舗ページの名前からは決められないもの → 「要確認」
+UNCERTAIN = [
+    ("いぶきうどん", "吉祥寺",
+     "公式の対象外一覧の「アトレ吉祥寺店」と同じ店か店舗ページから判断できない"),
+]
+
+_KANJI_NUM = str.maketrans("一二三四五六七八九", "123456789")
 
 _last = 0.0
 
@@ -145,7 +155,9 @@ def parse(url: str, page: str) -> dict | None:
     name = nfkc(re.sub(r"<[^>]+>", "", html.unescape(h1.group(1)))) if h1 else ""
     if not name:
         name = nfkc(m.get("og:title", "").split("|")[0])
-    addr = nfkc(region + m.get("addresslocality", "") + m.get("streetaddress", ""))
+    # 市区の間に空白が入るもの(「大阪市 北区」)は詰める
+    addr = nfkc(region + m.get("addresslocality", "").replace(" ", "")
+                + m.get("streetaddress", ""))
     tel = ""
     lines = txt.splitlines()
     for i, line in enumerate(lines):
@@ -173,10 +185,16 @@ def parse(url: str, page: str) -> dict | None:
 
 
 def mark_excluded(row: dict) -> None:
+    name = nfkc(row["店舗名"]).translate(_KANJI_NUM)
     for brand, word in EXCLUDED:
-        if row["ブランド"] == brand and nfkc(word) in nfkc(row["店舗名"]):
+        if row["ブランド"] == brand and nfkc(word).translate(_KANJI_NUM) in name:
             row["利用可否"] = "不可"
             row["備考"] = "券売機の店舗のため対象外(公式の株主優待ページ) " + row["備考"]
+            return
+    for brand, word, why in UNCERTAIN:
+        if row["ブランド"] == brand and word in name:
+            row["利用可否"] = "要確認"
+            row["備考"] = why + " " + row["備考"]
             return
     row["利用可否"] = "可"
 
@@ -250,7 +268,7 @@ def main() -> int:
         f"国内の店舗数: {len(rows)}(海外のため除いた {overseas} 件、取れなかった店舗ページ {len(failed)} 件)",
         f"座標あり: {sum(1 for r in rows if r['緯度'])} 件",
         f"住所なし: {sum(1 for r in rows if not r['住所'])} 件 / 電話なし: {sum(1 for r in rows if not r['電話番号'])} 件",
-        f"利用不可: {sum(1 for r in rows if r['利用可否'] == '不可')} 件",
+        f"利用不可: {sum(1 for r in rows if r['利用可否'] == '不可')} 件 / 要確認: {sum(1 for r in rows if r['利用可否'] == '要確認')} 件",
         "ブランド別:",
         *[f"  {b}: {n}" for b, n in sorted(by_brand.items(), key=lambda x: -x[1])],
     ]
