@@ -6,8 +6,8 @@ fetchers/skylark.py
 - 店舗データは店舗検索の画面が使う API(/api/point/<geohash>/)から、地図のマス目ごとに取る。
   緯度経度・住所・電話番号は API の値をそのまま使う(住所からの緯度経度の推定はしない)。
 - 優待券が使えるかは、公式の優待ページ(BENEFIT_URL)の決まりで判断する:
-  使えない会社(しんぱち・フロジャポン・Shin-Shin)の店は「不可」。
-  ニラックス(一部店舗を除く)は公式の利用可能店舗 PDF(NILAX_PDF)に名前があれば「可」、無ければ「要確認」。
+  使えない会社(しんぱち・フロジャポン)の店は入れない。対象ブランドは店舗検索の画面の設定(selected_markers)。
+  ニラックス(一部店舗を除く)は公式の利用可能店舗 PDF(NILAX_PDF)に電話番号があれば「可」、無ければ「要確認」。
   開店前の店は「要確認」(備考にオープン予定日)。閉店日を過ぎた店・削除された店は入れない。
 - アクセスは 1 件ずつ、既定で 2 秒あける。robots.txt は「Allow: /」。
 
@@ -50,10 +50,13 @@ BOXES = {
     "東京都": (35.48, 35.90, 138.94, 139.93),
     "神奈川県": (35.12, 35.68, 138.91, 139.80),
 }
-# 公式で優待券が使えない会社の店名の頭
-NG_PREFIX = ["しんぱち", "フロプレステージュ", "Shin-Shin", "ShinShin", "シンシン", "博多らーめん"]
-NOTE_NG = "優待券の対象外の会社の店(公式の優待ページ)"
-NOTE_NILAX = "ニラックスの店。公式の利用可能店舗一覧に名前が見つからないため要確認"
+# 店舗データの「カテゴリ」の頭 2 桁は会社: 01 すかいらーく、02 ニラックス(0201 はむさしの森珈琲)、
+# 03 フロジャポン、04 トマトアンドアソシエイツ、05 資さん、06 しんぱち
+NG_CATEGORY = ("03", "06")          # 公式の優待ページで対象外の会社(この一覧には入れない)
+SUKESAN_CATEGORY = "05"             # 公式の優待ページでは対象。優待券の店舗検索には出ていない
+NOTE_SUKESAN = "公式の優待ページでは対象。優待券の店舗検索の画面には出ていない"
+NOTE_NILAX = "ニラックスの店。公式の利用可能店舗一覧に見つからないため要確認"
+NOTE_OTHER = "優待券の店舗検索の対象ブランドに入っていないため要確認"
 
 _last = 0.0
 _B32 = "0123456789bcdefghjkmnpqrstuvwxyz"
@@ -144,7 +147,7 @@ def points(cells: list[str], interval: float, dump: list[str]) -> dict:
     return found
 
 
-def nilax_names(interval: float, dump: list[str]) -> list[str]:
+def nilax_phones(interval: float, dump: list[str]) -> list[str]:
     data = fetch(NILAX_PDF, interval, binary=True)
     if not data:
         dump.append("ニラックス PDF: 取れず")
@@ -157,7 +160,9 @@ def nilax_names(interval: float, dump: list[str]) -> list[str]:
         dump.append(f"ニラックス PDF: 読めず {e}")
         return []
     dump.append("ニラックス PDF の文字(先頭 4000 字):\n" + text[:4000])
-    return [unicodedata.normalize("NFKC", ln).replace(" ", "") for ln in text.splitlines() if ln.strip()]
+    phones = {re.sub(r"\D", "", m) for m in re.findall(r"0\d{1,4}-\d{1,4}-\d{3,4}", unicodedata.normalize("NFKC", text))}
+    dump.append(f"ニラックス PDF の電話番号: {len(phones)} 件")
+    return sorted(phones)
 
 
 def norm(s: str) -> str:
@@ -197,8 +202,11 @@ def main():
             DUMP.write_text("\n".join(dump), encoding="utf-8")
         sys.exit(1)
 
-    nilax = nilax_names(a.interval, dump)
-    stores, cats = [], collections.Counter()
+    nilax = nilax_phones(a.interval, dump)
+    stores, cats, skipped = [], collections.Counter(), collections.Counter()
+    # 優待券の店舗検索の画面が出すマーカー(カテゴリ)= 公式の対象ブランド
+    yutai = {str(m) for m in cfg.get("selected_markers", [])}
+    print(f"優待券の店舗検索の対象カテゴリ: {len(yutai)}")
     for it in raw.values():
         ef = it.get("extra_fields") or {}
         addr = norm(it.get("address"))
@@ -213,13 +221,18 @@ def main():
         name = norm(it.get("name"))
         brand = name.split(" ")[0] if " " in name else name
         cats[(ef.get("会社コード"), ef.get("カテゴリ"), brand)] += 1
+        cat = str(ef.get("カテゴリ") or "")
+        if cat[:2] in NG_CATEGORY:
+            skipped[brand] += 1
+            continue
         ok, note = "可", ""
-        if any(name.startswith(n) for n in NG_PREFIX):
-            ok, note = "不可", NOTE_NG
-        elif ef.get("会社コード") == NILAX_CODE and nilax:
-            key = name.replace(" ", "")
-            shop = key[len(brand):] if key.startswith(brand) else key
-            if not any(shop and shop in ln for ln in nilax):
+        if cat[:2] == SUKESAN_CATEGORY:
+            note = NOTE_SUKESAN
+        elif yutai and cat not in yutai:
+            ok, note = "要確認", NOTE_OTHER
+        elif cat[:2] == "02" and cat != "0201":
+            tel = re.sub(r"\D", "", norm(ef.get("電話番号")))
+            if not nilax or tel not in nilax:
                 ok, note = "要確認", NOTE_NILAX
         opening = (ef.get("オープン日") or "")[:10]
         if re.match(r"\d{4}-\d{2}-\d{2}$", opening) and opening > today.isoformat():
@@ -251,12 +264,16 @@ def main():
         f"出典: すかいらーく優待券 店舗検索 {SEARCH_URL} (画面が使う API {BASE}/api/point/<geohash>/)",
         f"取得日: {today}  対象: {', '.join(a.prefs)}(島しょ部を除く)",
         "件数: " + ", ".join(f"{k[0]} {k[1]} {v}" for k, v in sorted(c.items())),
+        "対象外の会社の店として入れなかったもの: " + (", ".join(f"{k} {v}" for k, v in skipped.most_common()) or "なし"),
         "ブランド別: " + ", ".join(f"{k} {v}" for k, v in by_brand.most_common()),
         f"優待の決まり: {BENEFIT_URL}",
         "・対象: すかいらーくレストランツ/ファミリーダイニング各ブランド、ニラックス(一部店舗を除く)、"
         "トマトアンドアソシエイツ、資さん",
         "・対象外: しんぱち、フロジャポン、Shin-Shin の店。売店・宅配・通販",
         f"・ニラックスの利用可能店舗: {NILAX_PDF}",
+        "・資さんは公式の優待ページで対象だが、優待券の店舗検索の画面には出ていない(備考に記載)",
+        "・ニラックスの店は、利用可能店舗一覧 PDF に電話番号があれば「可」、無ければ「要確認」",
+        "・開店前の店は「要確認」、備考にオープン予定日",
         "緯度経度: 店舗検索の API の値",
     ]) + "\n", encoding="utf-8")
 
@@ -269,8 +286,6 @@ def main():
                 "店舗数": str(len(stores)), "更新日": today.isoformat()})
     write_csv(COMPANIES_CSV, companies, COMPANY_COLUMNS)
 
-
-NILAX_CODE = "000003"  # 仮。--dump の結果で直す
 
 if __name__ == "__main__":
     main()

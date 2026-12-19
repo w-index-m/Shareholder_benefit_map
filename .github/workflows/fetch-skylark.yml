@@ -27,13 +27,13 @@ jobs:
           python-version: "3.11"
       - run: pip install pdfplumber
       - name: fetch
-        run: python fetchers/skylark.py --dump
+        run: python fetchers/skylark.py
       - name: commit
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data fetchers/_discover 2>/dev/null || true
+          git add data
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -m "すかいらーくの店舗一覧を作り直し(fetch-skylark)"
           git push
