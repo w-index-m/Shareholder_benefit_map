@@ -177,9 +177,10 @@ def main():
         if a.dump:
             print(f"----- {code} ({len(page)} bytes)")
             print("\n".join(text_lines(page)[:80]))
-            for kw in ("lat", "lng", "latitude", "maps", "geo"):
-                for m in list(re.finditer(kw, page))[:3]:
-                    print(f"  [{kw}] …{page[max(0, m.start() - 80): m.end() + 80]!r}")
+            i0 = page.find("<body")
+            i1 = page.find("アイコンについて")
+            seg = re.sub(r"\s+", " ", page[i0:i1])
+            print("  [html]", seg[:6000])
         s = parse_store(page, code) if page else None
         if s and s["都道府県"] in [PREF_CODE.get(p) for p in a.prefs]:
             stores.append(s)
