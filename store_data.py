@@ -17,6 +17,8 @@ DATA_DIR = ROOT / "data"
 STORES_DIR = DATA_DIR / "stores"
 COMPANIES_CSV = DATA_DIR / "companies.csv"
 GEOCODE_CACHE_CSV = DATA_DIR / "geocode_cache.csv"
+# 自分用の CSV(.gitignore 済み)。公開できない会社の店舗はここに置くと手元でだけ出る。
+PRIVATE_DIR = DATA_DIR / "private"
 
 # 先頭の4列は「会社,店舗名,住所,電話番号」。その後ろに補足の列。
 STORE_COLUMNS = [
@@ -24,8 +26,11 @@ STORE_COLUMNS = [
     "都道府県", "ブランド", "緯度", "経度", "利用可否", "備考",
 ]
 
+# 公開: 「可」= 店舗 CSV をリポジトリに置き、公開アプリに出す。
+#       「不可」= 規約で転載が禁じられている会社。リポジトリには置かず、公開アプリでは
+#                 公式の店舗検索(店舗一覧URL)へのリンクだけを出す。空は「可」と同じ。
 COMPANY_COLUMNS = [
-    "会社", "正式名称", "店舗一覧URL", "基準日", "店舗数", "更新日",
+    "会社", "正式名称", "店舗一覧URL", "基準日", "店舗数", "更新日", "公開",
 ]
 
 PREFS = [
@@ -59,12 +64,27 @@ def load_companies() -> list[dict]:
     return read_csv(COMPANIES_CSV)
 
 
-def load_all_stores() -> list[dict]:
-    """data/stores/*.csv を全部読む(会社の並びは companies.csv の順)。"""
+def is_public(company: dict) -> bool:
+    return (company.get("公開") or "可").strip() != "不可"
+
+
+def load_all_stores(include_private: bool = True) -> list[dict]:
+    """data/stores/*.csv(と、あれば data/private/ 以下の *.csv)を全部読む。
+
+    会社の並びは companies.csv の順。data/private/ の行には「_手元」印を付ける。
+    """
     order = {c["会社"]: i for i, c in enumerate(load_companies())}
-    files = sorted(STORES_DIR.glob("*.csv"),
-                   key=lambda p: (order.get(p.stem, 999), p.stem))
+
+    def key(p: Path):
+        return (order.get(p.stem, 999), p.stem)
+
     rows: list[dict] = []
-    for p in files:
+    for p in sorted(STORES_DIR.glob("*.csv"), key=key):
         rows.extend(read_csv(p))
+    if include_private and PRIVATE_DIR.exists():
+        for p in sorted(PRIVATE_DIR.rglob("*.csv"), key=key):
+            for r in read_csv(p):
+                if r.get("会社") and r.get("店舗名"):
+                    r["_手元"] = "1"
+                    rows.append(r)
     return rows

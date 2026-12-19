@@ -5,6 +5,9 @@
 - 基準の場所は「駅名・地名で入力」か「地図をクリック」。そこから 1/3/5/10/20 km 以内を
   円で示し、その中の店舗を近い順に一覧にする。
 - PDF のアップロードは任意の追加機能(緯度経度は市区町村の中心のおおよそ)。
+- 規約で転載が禁じられている会社(companies.csv の 公開=不可)は、公開アプリでは公式の
+  店舗検索へのリンクだけを出す。data/private/ に置いた CSV や、サイドバーで読み込んだ
+  CSV があれば、その会社のピンも出す(自分用)。
 """
 from __future__ import annotations
 
@@ -19,7 +22,7 @@ from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 
 from area_coords import AREA_COORDS, get_station_coord, haversine
-from store_data import STORE_COLUMNS, load_all_stores, load_companies
+from store_data import STORE_COLUMNS, is_public, load_all_stores, load_companies
 
 st.set_page_config(page_title="株主優待 近隣店舗マップ", page_icon="🎫", layout="wide")
 
@@ -88,11 +91,21 @@ def lookup_place(q: str):
 
 
 def parse_uploads(files):
-    from pdf_parser import extract_stores_from_pdf
     rows = []
     for f in files:
         try:
-            rows.extend(extract_stores_from_pdf(f, source_type="upload"))
+            if f.name.lower().endswith(".csv"):
+                df = pd.read_csv(f, dtype=str, encoding="utf-8-sig").fillna("")
+                missing = [c for c in ("会社", "店舗名", "住所") if c not in df.columns]
+                if missing:
+                    st.sidebar.error(f"❌ {f.name}: 列 {'・'.join(missing)} がありません")
+                    continue
+                for r in df.to_dict("records"):
+                    r["_手元"] = "1"
+                    rows.append(r)
+            else:
+                from pdf_parser import extract_stores_from_pdf
+                rows.extend(extract_stores_from_pdf(f, source_type="upload"))
         except Exception as e:
             st.sidebar.error(f"❌ {f.name}: {e}")
     return rows
@@ -103,14 +116,15 @@ stores, companies = load_data()
 # ── サイドバー(絞り込み) ───────────────────────────────────
 with st.sidebar:
     st.header("🔍 絞り込み")
-    with st.expander("📄 PDF を追加で読み込む(任意)"):
-        uploaded = st.file_uploader("株主優待の店舗一覧 PDF", type=["pdf"],
-                                    accept_multiple_files=True)
-        st.caption("アップロード分は位置が市区町村の中心のおおよそになります。")
+    with st.expander("📄 CSV・PDF を追加で読み込む(任意・自分用)"):
+        uploaded = st.file_uploader("店舗の CSV(data/stores と同じ列)か、店舗一覧 PDF",
+                                    type=["csv", "pdf"], accept_multiple_files=True)
+        st.caption("読み込んだ分はこの画面の中だけで使い、どこにも保存しません。"
+                   "PDF は位置が市区町村の中心のおおよそになります。")
     if uploaded:
         stores = stores + parse_uploads(uploaded)
 
-    company_names = list(dict.fromkeys(s["会社"] for s in stores))
+    company_names = list(dict.fromkeys([c["会社"] for c in companies] + [s["会社"] for s in stores]))
     color_of = {c: PIN_COLORS[i % len(PIN_COLORS)] for i, c in enumerate(company_names)}
     sel_companies = st.multiselect("会社", company_names, default=company_names)
     prefs = list(dict.fromkeys(s["都道府県"] for s in stores if s.get("都道府県")))
@@ -124,9 +138,15 @@ with st.sidebar:
     st.divider()
     st.subheader("出典")
     for c in companies:
-        st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
-                    f"{c.get('基準日') or '-'} 現在・{c.get('店舗数') or '-'} 店  \n"
-                    f"[店舗一覧 PDF]({urllib.parse.quote(c['店舗一覧URL'], safe=':/?=&')})")
+        url = urllib.parse.quote(c["店舗一覧URL"], safe=":/?=&")
+        if is_public(c):
+            kind = "店舗一覧 PDF" if url.lower().endswith(".pdf") else "店舗検索"
+            st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
+                        f"{c.get('基準日') or '-'} 現在・{c.get('店舗数') or '-'} 店  \n"
+                        f"[{kind}]({url})")
+        else:
+            st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
+                        f"規約により店舗は載せていません。[公式の店舗検索]({url})")
 
 if not stores:
     st.title("🎫 株主優待 近隣店舗マップ")
@@ -191,6 +211,14 @@ else:
     near = []
     shown = [r for r in rows if r["lat"] is not None]
 
+# 公開できない会社で、手元のデータも無いときは公式の店舗検索へのリンクを出す
+loaded = {r["会社"] for r in rows} | {s["会社"] for s in stores}
+for c in companies:
+    if c["会社"] in sel_companies and not is_public(c) and c["会社"] not in loaded:
+        st.info(f"**{c['会社']}** の店舗は、規約により この地図には載せていません。"
+                f"[公式の店舗検索]({urllib.parse.quote(c['店舗一覧URL'], safe=':/?=&')}) で確かめてください。"
+                "(自分用の CSV を data/private/ に置くか、左の「追加で読み込む」から読み込むとピンが出ます)")
+
 # ── 地図 ─────────────────────────────────────────────────────
 def popup_html(r) -> str:
     e = html.escape
@@ -206,6 +234,7 @@ def popup_html(r) -> str:
         f"<span style='color:#b3261e'>⚠ {e(r['利用可否'])}: {e(r.get('備考', ''))}</span>"
         if r.get("利用可否") not in ("", "可") else "",
         "<i style='color:#888'>位置はおおよそ(市区町村の中心)</i>" if r["approx"] else "",
+        "<i style='color:#888'>手元のデータ(公開アプリには出ません)</i>" if r.get("_手元") else "",
         f"<a href='{gmap}' target='_blank'>Googleマップで開く</a>",
     ]
     return "<br>".join(x for x in lines if x)
