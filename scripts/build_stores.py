@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from pdf_parser import parse_pdf_bytes  # noqa: E402
 from store_data import (COMPANY_COLUMNS, COMPANIES_CSV, DATA_DIR, STORE_COLUMNS,  # noqa: E402
-                        STORES_DIR, read_csv, write_csv)
+                        STORES_DIR, is_public, read_csv, write_csv)
 
 JST = dt.timezone(dt.timedelta(hours=9))
 
@@ -102,6 +102,11 @@ def main():
     targets = [c for c in companies if not a.company or c["会社"] == a.company]
     if not targets:
         ap.error(f"companies.csv に「{a.company}」がありません")
+    private = [c["会社"] for c in targets if not is_public(c)]
+    if private:
+        # 規約で転載が禁じられている会社は、リポジトリに CSV を作らない
+        print(f"公開「不可」なので飛ばす: {', '.join(private)}(README の「公開できない会社」)")
+        targets = [c for c in targets if is_public(c)]
     if not a.pdf:
         # 店舗一覧が PDF でない会社(Web の店舗検索から取る会社)は fetchers/ のスクリプトが作る
         web = [c["会社"] for c in targets if not _is_pdf(c["店舗一覧URL"])]
