@@ -138,7 +138,7 @@ def joyfull():
     for c in codes:
         n, pg = 0, 1
         while pg <= 30:
-            url = f"https://www.joyfull.co.jp/shop?prefecture={c}" + (f"&page={pg}" if pg > 1 else "")
+            url = f"https://www.joyfull.co.jp/shop?prefecture={c}&keyword=" + (f"&page={pg}" if pg > 1 else "")
             body = get(url)
             save(out / "list" / f"{c:02d}_{pg}.html.gz", body)
             html = body.decode("utf-8", "ignore")
@@ -151,8 +151,7 @@ def joyfull():
                 attrs["pref_code"] = c
                 items[m.group(1)] = attrs
             n += new
-            if new == 0 or new < 10:
-                break
+            break  # keyword= を付けると 1 ページで全件出る
             pg += 1
         print(f"  pref {c}: {n} 件 ({pg} ページ)", flush=True)
     print(f"ジョイフル 一覧 {len(items)}", flush=True)
@@ -245,10 +244,43 @@ def geocode(inp: str):
                 f.flush()
 
 
+def extras(co: str, *urls: str):
+    """小さなブランドのページ(Wix など)から店名・住所・電話を読み、緯度経度まで付けて out/extras_<co>.json に置く。"""
+    from bs4 import BeautifulSoup
+    sys.path.insert(0, "scripts")
+    sys.path.insert(0, ".")
+    from geocode import Geocoder
+    g = Geocoder()
+    tel_re = re.compile(r"0\d{1,4}-\d{1,4}-\d{3,4}")
+    res = []
+    for u in urls:
+        html = get(u).decode("utf-8", "ignore")
+        soup = BeautifulSoup(html, "html.parser")
+        title = (soup.title.string or "").split("|")[0].strip() if soup.title else ""
+        lines = [x.strip() for x in soup.get_text("\n").split("\n") if x.strip()]
+        for i, ln in enumerate(lines):
+            ln2 = ln.lstrip("〒0123456789- ")
+            pref = next((p for p in PREFS if ln2.startswith(p)), "")
+            if not pref or len(ln2) < len(pref) + 4:
+                continue
+            near = lines[max(0, i - 8): i + 8]
+            tel = next((m.group(0) for x in lines[i + 1: i + 8] for m in [tel_re.search(x)] if m), "") or \
+                next((m.group(0) for x in reversed(lines[max(0, i - 8): i]) for m in [tel_re.search(x)] if m), "")
+            name = next((x for x in reversed(lines[max(0, i - 8): i]) if re.search(r"店$|新太郎$|てけ八$", x)), title)
+            lat, lon = g.lookup(pref, ln2[len(pref):].strip())
+            res.append({"url": u, "name": name, "pref": pref, "addr": ln2, "tel": tel, "lat": lat, "lon": lon,
+                        "context": near})
+            print(f"  {name} / {ln2} / {tel} / {lat},{lon}", flush=True)
+    Path("out").mkdir(exist_ok=True)
+    Path(f"out/extras_{co}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
+
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == "canly":
         canly(*args)
+    elif cmd == "extras":
+        extras(*args)
     elif cmd == "geocode":
         geocode(args[0])
     elif cmd == "pages":
