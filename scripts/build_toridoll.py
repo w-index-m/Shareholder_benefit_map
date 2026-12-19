@@ -186,7 +186,20 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dump", default="", help="店舗ページの HTML を先頭 3 件保存する先")
+    ap.add_argument("--probe", nargs="*", default=[],
+                    help="指定した店舗ページの meta と本文の先頭を data/notes/_probe.txt に書く(調べる用)")
     a = ap.parse_args()
+
+    if a.probe:
+        out = []
+        for u in a.probe:
+            page = get(u) or ""
+            out += [f"===== {u}", "--- meta"]
+            out += [f"{k} = {v}" for k, v in metas(page).items()]
+            out += ["--- text"] + text_of(page).splitlines()[:150]
+            out += ["--- parsed", repr(parse(u, page))]
+        Path(ROOT, "data", "notes", "_probe.txt").write_text("\n".join(out), encoding="utf-8")
+        return 0
 
     sm = get(SITEMAP)
     if not sm:

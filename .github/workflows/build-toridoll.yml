@@ -36,7 +36,7 @@ jobs:
       - name: build
         env:
           LIMIT: ${{ inputs.limit || '5' }}
-        run: python scripts/build_toridoll.py --limit "$LIMIT" --dump /tmp/samples
+        run: python scripts/build_toridoll.py --probe https://stores.toridoll.com/110011 https://stores.toridoll.com/110013
       - uses: actions/upload-artifact@v4
         if: always()
         with:
