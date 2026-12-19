@@ -38,7 +38,7 @@ jobs:
           LIMIT: ${{ inputs.limit || '0' }}
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then
-            python fetchers/mcdonalds.py --prefs $PREFS --limit 3 --dump
+            LIMIT=$(cat fetchers/push_limit.txt 2>/dev/null || echo 0)
           fi
           if [ "$LIMIT" != "0" ]; then
             python fetchers/mcdonalds.py --prefs $PREFS --limit "$LIMIT" --dump
@@ -46,7 +46,7 @@ jobs:
             python fetchers/mcdonalds.py --prefs $PREFS
           fi
       - name: commit
-        if: success() && (github.event_name == 'push' || inputs.limit == '0')
+        if: success() && hashFiles('data/stores/マクドナルド.csv') != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
