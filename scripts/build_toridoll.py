@@ -134,40 +134,39 @@ def brand_of(*texts: str) -> str:
     return ""
 
 
-def parse(url: str, page: str) -> dict:
+def parse(url: str, page: str) -> dict | None:
+    """店舗ページ(Yext の店舗ページ)を読む。国内の店舗でなければ None。"""
     m = metas(page)
+    region = nfkc(m.get("addressregion", ""))
+    if region not in PREFS and not m.get("geo.region", "").startswith("JP-"):
+        return None  # 海外の店舗(サイトマップには海外も入っている)
     txt = text_of(page)
-    title = nfkc(html.unescape(
-        (re.search(r"<title>(.*?)</title>", page, re.S | re.I) or [None, ""])[1]))
     h1 = re.search(r"<h1\b[^>]*>(.*?)</h1>", page, re.S | re.I)
     name = nfkc(re.sub(r"<[^>]+>", "", html.unescape(h1.group(1)))) if h1 else ""
     if not name:
-        name = nfkc(m.get("og:title", "") or title.split("|")[0])
-    desc = m.get("description", "") + " " + m.get("og:description", "")
-
-    # 住所: 「〒」または郵便番号の後ろ、または都道府県で始まる行
-    addr = ""
-    for line in txt.splitlines():
-        l2 = nfkc(line)
-        mm = re.search(r"(?:〒\s*)?(\d{3}-\d{4})?\s*((?:%s).+)" % "|".join(PREFS), l2)
-        if mm and len(mm.group(2)) < 120 and re.search(r"\d", mm.group(2)):
-            addr = mm.group(2).strip()
-            break
+        name = nfkc(m.get("og:title", "").split("|")[0])
+    addr = nfkc(region + m.get("addresslocality", "") + m.get("streetaddress", ""))
     tel = ""
-    mt = re.search(r"(0\d{1,4}-\d{1,4}-\d{3,4})", nfkc(txt))
-    if mt:
-        tel = mt.group(1)
+    lines = txt.splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == "電話番号":
+            for nxt in lines[i + 1:i + 4]:
+                mt = re.search(r"(0\d{1,4}-\d{1,4}-\d{3,4})", nfkc(nxt))
+                if mt:
+                    tel = mt.group(1)
+                    break
+            break
     lat = lon = ""
-    gp = m.get("geo.position") or m.get("icbm") or ""
-    g = re.match(r"\s*(-?\d+\.\d+)\s*[;,]\s*(-?\d+\.\d+)", gp)
-    if g:
-        lat, lon = f"{float(g.group(1)):.6f}", f"{float(g.group(2)):.6f}"
-    else:
-        la, lo = m.get("place:location:latitude"), m.get("place:location:longitude")
-        if la and lo:
-            lat, lon = la, lo
-    pref = next((p for p in PREFS if addr.startswith(p)), "")
-    brand = brand_of(name, title, desc)
+    try:
+        lat = f"{float(m['latitude']):.6f}"
+        lon = f"{float(m['longitude']):.6f}"
+    except (KeyError, ValueError):
+        g = re.match(r"\s*(-?\d+\.\d+)\s*[;,]\s*(-?\d+\.\d+)", m.get("geo.position", ""))
+        if g:
+            lat, lon = f"{float(g.group(1)):.6f}", f"{float(g.group(2)):.6f}"
+    pref = region if region in PREFS else next((p for p in PREFS if addr.startswith(p)), "")
+    # 説明文は会社全体の紹介文(丸亀製麺の名前が入る)なので、ブランドは店舗名だけで決める
+    brand = brand_of(name)
     return {"会社": COMPANY, "店舗名": name, "住所": addr, "電話番号": tel,
             "都道府県": pref, "ブランド": brand, "緯度": lat, "経度": lon,
             "利用可否": "", "備考": url}
@@ -214,6 +213,7 @@ def main() -> int:
         urls = urls[:a.limit]
 
     rows, failed = [], []
+    overseas = 0
     for i, u in enumerate(urls, 1):
         page = get(u)
         if not page:
@@ -223,6 +223,9 @@ def main() -> int:
             Path(a.dump).mkdir(parents=True, exist_ok=True)
             Path(a.dump, f"{i}.html").write_text(page, encoding="utf-8")
         r = parse(u, page)
+        if r is None:
+            overseas += 1
+            continue
         mark_excluded(r)
         rows.append(r)
         if i % 100 == 0:
@@ -244,7 +247,7 @@ def main() -> int:
         f"取得日: {today}",
         f"店舗一覧の出典: {BASE}/ (サイトマップ {SITEMAP})",
         f"対象ブランド・対象外店舗の出典: {SOURCE_PAGE}",
-        f"店舗数: {len(rows)}(取れなかった店舗ページ {len(failed)} 件)",
+        f"国内の店舗数: {len(rows)}(海外のため除いた {overseas} 件、取れなかった店舗ページ {len(failed)} 件)",
         f"座標あり: {sum(1 for r in rows if r['緯度'])} 件",
         f"住所なし: {sum(1 for r in rows if not r['住所'])} 件 / 電話なし: {sum(1 for r in rows if not r['電話番号'])} 件",
         f"利用不可: {sum(1 for r in rows if r['利用可否'] == '不可')} 件",
