@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import hmac
 import html
 import math
 import urllib.parse
@@ -22,7 +23,8 @@ from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 
 from area_coords import AREA_COORDS, get_station_coord, haversine
-from store_data import STORE_COLUMNS, is_public, load_all_stores, load_companies
+from store_data import (STORE_COLUMNS, PrivateDataError, fetch_private_stores, is_public,
+                        load_all_stores, load_companies)
 
 st.set_page_config(page_title="株主優待 近隣店舗マップ", page_icon="🎫", layout="wide")
 
@@ -114,6 +116,23 @@ def parse_uploads(files):
     return rows
 
 
+def private_config() -> dict | None:
+    """Streamlit の Secrets の [private_data]。無ければ None(ローカルは data/private/ を使う)。"""
+    try:
+        cfg = st.secrets.get("private_data")
+    except Exception:  # secrets.toml が無い
+        return None
+    if not cfg or not all(cfg.get(k) for k in ("repo", "token", "password")):
+        return None
+    return dict(cfg)
+
+
+@st.cache_data(ttl=3600, show_spinner="自分用のデータを読み込み中…")
+def load_private(repo: str, path: str, ref: str, _token: str) -> list[dict]:
+    # _token は先頭の _ でキャッシュのキーに入らない(値をどこにも残さない)
+    return fetch_private_stores(repo, path, _token, ref)
+
+
 stores, companies = load_data()
 
 # ── サイドバー(絞り込み) ───────────────────────────────────
@@ -126,6 +145,26 @@ with st.sidebar:
                    "PDF は位置が市区町村の中心のおおよそになります。")
     if uploaded:
         stores = stores + parse_uploads(uploaded)
+
+    cfg = private_config()
+    if cfg:
+        with st.expander("🔑 自分用のデータ"):
+            pw = st.text_input("パスワード", type="password", key="private_pw")
+            if pw:
+                st.session_state["private_ok"] = hmac.compare_digest(
+                    pw.encode(), str(cfg["password"]).encode())
+                if not st.session_state["private_ok"]:
+                    st.error("パスワードが違います")
+            if st.session_state.get("private_ok"):
+                try:
+                    priv = load_private(cfg["repo"], cfg.get("path", "stores"),
+                                        cfg.get("ref", ""), cfg["token"])
+                    stores = stores + priv
+                    st.caption(f"自分用のデータ {len(priv)} 店を表示中")
+                except PrivateDataError as e:
+                    hint = {401: "トークンが違うか期限切れです", 403: "トークンにこのリポジトリを読む権限がありません",
+                            404: "リポジトリか path が見つかりません(トークンの対象リポジトリも確認)"}
+                    st.error(f"自分用のデータを読めませんでした({e}). {hint.get(e.status, '')}")
 
     company_names = list(dict.fromkeys([c["会社"] for c in companies] + [s["会社"] for s in stores]))
     color_of = {c: PIN_COLORS[i % len(PIN_COLORS)] for i, c in enumerate(company_names)}
@@ -236,7 +275,7 @@ def popup_html(r) -> str:
         f"<span style='color:#b3261e'>⚠ {e(r['利用可否'])}: {e(r.get('備考', ''))}</span>"
         if r.get("利用可否") not in ("", "可") else "",
         "<i style='color:#888'>位置はおおよそ(市区町村の中心)</i>" if r["approx"] else "",
-        "<i style='color:#888'>手元のデータ(公開アプリには出ません)</i>" if r.get("_手元") else "",
+        "<i style='color:#888'>自分用のデータ(ほかの人には出ません)</i>" if r.get("_手元") else "",
         f"<a href='{gmap}' target='_blank'>Googleマップで開く</a>",
     ]
     return "<br>".join(x for x in lines if x)
