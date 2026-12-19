@@ -43,11 +43,9 @@ JST = dt.timezone(dt.timedelta(hours=9))
 PREF_CODE = {f"{i + 1:02d}": p for i, p in enumerate(PREFS)}
 
 # 公式は「一部ご利用いただけない店舗がございます」とするが一覧は出していない。
-# 特殊な立地の店は「要確認」にする(アプリで注意書きが出る)。
-SPECIAL = ["空港", "サービスエリア", "パーキングエリア", "ＳＡ", "ＰＡ", "SA", "PA", "球場",
-           "スタジアム", "ドーム", "競馬場", "競輪場", "大学", "病院", "基地", "駐屯地", "遊園地",
-           "動物園", "サーキット"]
-NOTE_SPECIAL = "特殊な立地のため要確認(公式は一部店舗で優待券が使えないとしている)"
+# 店舗ページの「特殊立地店舗」アイコン(condition-18)が付いた店は「要確認」にする(アプリで注意書きが出る)。
+SPECIAL_ICON = "18"
+NOTE_SPECIAL = "特殊立地店舗(公式は一部店舗で優待券が使えないとしている。行く前に店舗へ確認)"
 NOTE_PAGE_NG = "店舗ページに優待券が使えない旨の記載あり"
 
 _last = 0.0
@@ -102,47 +100,34 @@ def find_coords(page: str):
     return "", ""
 
 
-def parse_store(page: str, code: str) -> dict | None:
-    lines = text_lines(page)
-    name = ""
-    m = re.search(r"(?is)<h1[^>]*>(.*?)</h1>", page)
-    if m:
-        name = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))).strip()
-    if not name or "マクドナルド" == name:
-        t = re.search(r"(?is)<title>(.*?)</title>", page)
-        name = html.unescape(t.group(1)).split("|")[0].split("｜")[0].strip() if t else ""
-    name = re.sub(r"[（(][^）)]*[ァ-ヶー]+[^）)]*[）)]\s*$", "", name).strip()  # 読み仮名を外す
-    name = re.sub(r"^マクドナルド\s*", "", name).strip()
+def _txt(fragment: str) -> str:
+    t = html.unescape(re.sub(r"<[^>]+>", " ", fragment))
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", t)).strip()
 
-    addr = ""
-    for ln in lines:
-        s = unicodedata.normalize("NFKC", ln)
-        m = re.search(r"〒?\s*\d{3}-?\d{4}\s*(.+)", s)
-        cand = m.group(1) if m else s
-        cand = re.sub(r"^(住所|所在地)\s*[:：]?\s*", "", cand)
-        if any(cand.startswith(p) for p in PREFS) and re.search(r"\d", cand):
-            addr = cand.strip()
-            break
-    tel = ""
-    for ln in lines:
-        m = re.search(r"(0\d{1,4}-\d{1,4}-\d{3,4})", unicodedata.normalize("NFKC", ln))
-        if m:
-            tel = m.group(1)
-            break
+
+def parse_store(page: str, code: str) -> dict | None:
+    """店舗ページ(サーバー側で描画された HTML)から 1 店分を読む。"""
+    m = re.search(r'class="shopName">(.*?)</span>', page, re.S)
+    name = _txt(m.group(1)) if m else ""
+    m = re.search(r'<li class="address">.*?<span class="text">(.*?)</span>', page, re.S)
+    addr = _txt(re.sub(r"(?s)<a\b.*?</a>", "", m.group(1))) if m else ""
+    m = re.search(r'<li class="phone">.*?<span class="text">(.*?)</span>', page, re.S)
+    tel = _txt(m.group(1)) if m else ""
+    m = re.search(r'<ul class="icon">(.*?)</ul>', page, re.S)
+    icons = set(re.findall(r'condition-(\d+)', m.group(1))) if m else set()
     if not (name and addr):
         return None
     pref = next((p for p in PREFS if addr.startswith(p)), PREF_CODE.get(code[:2], ""))
     lat, lon = find_coords(page)
-    text = "\n".join(lines)
     ok, note = "可", ""
-    if re.search(r"株主(ご)?優待[^。\n]{0,40}(ご利用いただけません|ご利用頂けません|利用不可|対象外)", text):
+    if re.search(r"株主(ご)?優待[^。<]{0,40}(ご利用いただけません|ご利用頂けません|利用不可|対象外)", page):
         ok, note = "不可", NOTE_PAGE_NG
-    elif any(k in name for k in SPECIAL):
+    elif SPECIAL_ICON in icons:
         ok, note = "要確認", NOTE_SPECIAL
     return {
         "会社": COMPANY,
-        "店舗名": name,
-        "住所": addr[len(pref):] if addr.startswith(pref) else addr,
+        "店舗名": f"{COMPANY} {name}",
+        "住所": addr[len(pref):].strip() if addr.startswith(pref) else addr,
         "電話番号": tel,
         "都道府県": pref,
         "ブランド": COMPANY,
@@ -150,7 +135,6 @@ def parse_store(page: str, code: str) -> dict | None:
         "経度": lon,
         "利用可否": ok,
         "備考": note,
-        "_url": STORE_URL.format(code=code),
     }
 
 
@@ -177,10 +161,8 @@ def main():
         if a.dump:
             print(f"----- {code} ({len(page)} bytes)")
             print("\n".join(text_lines(page)[:80]))
-            i0 = page.find('<div class="services">')
-            i1 = page.find("店舗検索トップへ")
-            seg = re.sub(r"\s+", " ", page[i0:i1])
-            print("  [html]", seg[:6000])
+            m = re.search(r'<div id="detail-content">(.*?)<div style="display: none;">', page, re.S)
+            print("  [html]", re.sub(r"\s+", " ", m.group(1))[:4000] if m else page[:2000])
         s = parse_store(page, code) if page else None
         if s and s["都道府県"] in [PREF_CODE.get(p) for p in a.prefs]:
             stores.append(s)
@@ -224,7 +206,7 @@ def main():
         "・日本国内のマクドナルド店舗で利用可(一部利用できない店舗あり。公式は一覧を出していない)",
         "・デリバリー、モバイルオーダー、セルフオーダーキオスクでは使えない",
         "・McCafé のスムージー・フラッペ、マックカフェバイバリスタの商品は対象外",
-        f"・この一覧では、特殊な立地({'・'.join(SPECIAL[:6])} など)の店を「要確認」にしている",
+        "・この一覧では、店舗ページに「特殊立地店舗」のアイコンがある店を「要確認」にしている",
         f"緯度経度: 店舗ページにあればその値、無ければ国土地理院 → Nominatim(1 秒 1 件)",
     ]) + "\n", encoding="utf-8")
 
