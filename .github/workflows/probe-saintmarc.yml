@@ -1,0 +1,65 @@
+# 一時的: サンマルクの店舗検索の形を確かめる(暗号化して受け取り、あとで消す)
+name: probe-saintmarc
+on:
+  push:
+    branches: [claude/saintmarc-probe]
+    paths: [.github/workflows/probe-saintmarc.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch (2 s apart)
+        run: |
+          mkdir out; cd out
+          UA="ShareholderBenefitMap/7.0 (+https://github.com/w-index-m/shareholder_benefit_map)"
+          B=https://www.saint-marc-hd.com
+          get(){ sleep 2; curl -sS -L -A "$UA" -o "$1" -w "%{http_code} $2\n" "$2" >> codes.txt || echo "fail $2" >> codes.txt; }
+          get robots.txt $B/robots.txt
+          get search_index.html $B/hd/search_index/
+          get search_br22.html "$B/hd/search/?br=22&o=0&t=list"
+          get search_o0.html "$B/hd/search/?o=0"
+          get privacy.html $B/hd/privacy/
+          get sitepolicy.html $B/hd/sitepolicy/
+          get top.html $B/
+          get investor.html $B/hd/ir/investor/
+          for s in $(grep -ohE '(src|href)="[^"]+\.(js|json)[^"]*"' search_br22.html search_index.html | sed -E 's/^(src|href)="//;s/"$//' | sort -u | head -40); do
+            case "$s" in http*) u="$s";; //*) u="https:$s";; /*) u="$B$s";; *) u="$B/hd/search/$s";; esac
+            case "$u" in *saint-marc-hd.com*) get "js_$(echo "$s" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-80)" "$u";; esac
+          done
+          get ext_katsugyu.html https://gyukatsu-kyotokatsugyu.com/store
+          get ext_nickstock.html https://www.nick-stock.com/location
+          get ext_conel.html https://hamburgconel-kyoto.com
+          get ext_motomura.html https://www.gyukatsu-motomura.com/store
+          get ext_madrague.html http://madrague.info
+          get ext_gabor.html http://madrague.info/gabor.html
+          get ext_katsugyu_robots.txt https://gyukatsu-kyotokatsugyu.com/robots.txt
+          get ext_motomura_robots.txt https://www.gyukatsu-motomura.com/robots.txt
+          get ext_nick_robots.txt https://www.nick-stock.com/robots.txt
+          cat codes.txt; ls -la; du -sh .
+      - name: encrypt and push
+        run: |
+          cat > pub.pem <<'PUB'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtBvXD4dxpFqbJWoRrUi0
+          o7D1xXZeptoKwG59mm0tl4WB3uerVYzVO3rpxYXCJoNhe7TnWSnMLCFgcK2sG8E2
+          PPdwkLdM/PQAuXrIEiQrytAxrEEqP76m/rH1itWc/vwE+/BNb+lfRn+VwNHfs9hc
+          ZsBSCW5oWNoCSYUIXJKahOUkAKKYeLPRJXYIEVKj5oZ5RgJwcZpt92zpjwtXJd8X
+          O8AVMekVwzKMKchQLIYQ01XyUQxedo+cIHnJYtIK1XdbA6XA1Six1k4KwHGfvGiz
+          uQxnM8Htzr+iZBSaPCB3YgjQn8A3czhA9lNslmKWvpaacTMtzfyl4AQWW78fuZf9
+          x27/i+AiGlVMECQ3Z+ZDuGkCoKfK5n4pIWZkjps7IBs6vzIRviJDmlOicjZ8i6n2
+          PiZopPEnEAeXKleL26lW+LADXDSfNNrLQKgL5lAkTovbjoJX2Tm9oDgjU4P1tErw
+          0A8+gO9KIb90Z3yFAxoSv1YACgBFK5mEnG2b5bXuxYJvAgMBAAE=
+          -----END PUBLIC KEY-----
+          PUB
+          sed -i 's/^ *//' pub.pem
+          tar czf data.tgz out
+          openssl rand -hex 32 > k.bin
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in data.tgz -out data.tgz.enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.bin.enc
+          rm k.bin data.tgz
+          mkdir enc && mv data.tgz.enc k.bin.enc enc/ && cd enc
+          git init -q -b saintmarc-enc && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "encrypted fetch"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" saintmarc-enc:claude/saintmarc-enc
