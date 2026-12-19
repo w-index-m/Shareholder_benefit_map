@@ -5,14 +5,14 @@ urls = json.load(open(sys.argv[1]))
 out = {}
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(user_agent="ShareholderBenefitMap/7.0 (+https://github.com/w-index-m/shareholder_benefit_map)")
+    pg = b.new_page(locale="ja-JP", extra_http_headers={"Accept-Language":"ja"}, user_agent="ShareholderBenefitMap/7.0 (+https://github.com/w-index-m/shareholder_benefit_map)")
     for name, u in urls.items():
         time.sleep(2)
         try:
-            pg.goto(u, wait_until="networkidle", timeout=60000)
+            pg.goto(u, wait_until="load", timeout=90000)
             for _ in range(8):
                 pg.mouse.wheel(0, 4000); time.sleep(0.7)
-            pg.wait_for_timeout(1500)
+            pg.wait_for_timeout(4000)
             links = pg.eval_on_selector_all("a[href]", "els => els.map(e => [e.href, e.innerText.trim().slice(0,80)])")
             out[name] = dict(url=u, final=pg.url, text=pg.inner_text("body"), links=links)
             open(f"r_{name}.html", "w").write(pg.content())

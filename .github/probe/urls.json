@@ -1,11 +1,14 @@
-{"katsugyu":"https://gyukatsu-kyotokatsugyu.com/store",
- "motomura":"https://www.gyukatsu-motomura.com/store",
- "nickstock":"https://www.nick-stock.com/location",
- "conel":"https://hamburgconel-kyoto.com/",
- "gotties":"https://gotties-beef.com/",
- "wallace":"https://www.saint-marc-hd.com/grill/contents/WallaceBrothersCheeseBar/",
- "randcl":"https://www.saint-marc-hd.com/jigyokaihatsu/contents/RandCL/",
- "hantokome":"https://www.saint-marc-hd.com/jigyokaihatsu/contents/hantokome/",
- "petrichor":"https://www.saint-marc-hd.com/jigyokaihatsu/contents/PetrichorBakeryCafe/",
- "madrague":"https://madrague.info/",
- "gabor":"https://madrague.info/gabor.html"}
+{
+ "katsugyu": "https://gyukatsu-kyotokatsugyu.com/store",
+ "motomura": "https://www.gyukatsu-motomura.com/store",
+ "nickstock": "https://www.nick-stock.com/location",
+ "conel_policy": "https://hamburgconel-kyoto.com/sitepolicy",
+ "wallace": "https://www.saint-marc-hd.com/grill/contents/WallaceBrothersCheeseBar/",
+ "randcl": "https://www.saint-marc-hd.com/jigyokaihatsu/contents/RandCL/",
+ "hantokome": "https://www.saint-marc-hd.com/jigyokaihatsu/contents/hantokome/",
+ "petrichor": "https://www.saint-marc-hd.com/jigyokaihatsu/contents/PetrichorBakeryCafe/",
+ "madrague": "http://madrague.info/",
+ "gabor": "http://madrague.info/gabor.html",
+ "katsugyu_top": "https://gyukatsu-kyotokatsugyu.com/",
+ "motomura_top": "https://www.gyukatsu-motomura.com/"
+}
