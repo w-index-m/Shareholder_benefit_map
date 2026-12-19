@@ -19,6 +19,7 @@ from pathlib import Path
 from store_data import PREFS
 
 TEL_RE = re.compile(r"^0\d{1,4}[-－]\d{1,4}[-－]\d{3,4}$")
+TEL_PAGE_RE = re.compile(r"^(0\d{1,4}[-－]\d{1,4}[-－]\d{4})\d{1,3}$")  # 電話番号+ページ番号
 TEL_IN_TEXT_RE = re.compile(r"0\d{1,4}[-－]\d{1,4}[-－]\d{3,4}")
 AS_OF_RE = re.compile(r"[（(]\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日\s*(?:現在|時点)\s*[）)]")
 SECTION_RE = re.compile(r"^(" + "|".join(PREFS) + r")$")
@@ -41,7 +42,18 @@ def pref_of_address(addr: str) -> str:
 # ── 行の組み立て ──────────────────────────────────────────
 def _page_lines(page, tol: float = 3.5):
     """同じ高さ(誤差 tol)の単語を 1 行にまとめる。電話番号だけ少し下にずれるため。"""
-    words = sorted(page.extract_words(), key=lambda w: (w["top"], w["x0"]))
+    words = []
+    for w in page.extract_words():
+        # ページの下の端にあるページ番号を外す。最後の行と同じ高さだと、見出しや電話番号に
+        # くっついて読まれる(「宮城県 1」「027-373-78782」)ため。
+        if w["top"] > page.height * 0.93:
+            if w["text"].isdigit():
+                continue
+            m = TEL_PAGE_RE.match(w["text"])
+            if m:
+                w = dict(w, text=m.group(1))
+        words.append(w)
+    words.sort(key=lambda w: (w["top"], w["x0"]))
     lines: list[list] = []
     for w in words:
         if lines and abs(w["top"] - lines[-1][0]) <= tol:
