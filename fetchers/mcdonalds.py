@@ -177,8 +177,8 @@ def main():
         if a.dump:
             print(f"----- {code} ({len(page)} bytes)")
             print("\n".join(text_lines(page)[:80]))
-            i0 = page.find("<body")
-            i1 = page.find("アイコンについて")
+            i0 = page.find('<div class="services">')
+            i1 = page.find("店舗検索トップへ")
             seg = re.sub(r"\s+", " ", page[i0:i1])
             print("  [html]", seg[:6000])
         s = parse_store(page, code) if page else None
