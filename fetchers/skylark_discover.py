@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 BASE = "https://store-info.skylark.co.jp"
-PAGES = ["/robots.txt", "/yutaiken/", "/yutaiken/map/198177/", "/yutaiken/list/"]
+PAGES = ["/yutaiken/map/198177/"]
 UA = "ShareholderBenefitMap/7.0 (store list; 1 req per 2s)"
 OUT = Path(__file__).resolve().parent / "_discover" / "skylark.txt"
 
@@ -48,19 +48,18 @@ def main() -> None:
                 out.append(m[:4000])
     out.append("===== SCRIPTS")
     out += scripts
-    pat = re.compile(r'["\'`]((?:https?:)?/[^"\'`\s]{2,200})["\'`]')
+    kws = ["/api/", "baseURL", "map_id", "/points", "bounds", "per_page", "page_size", "limit",
+           "keyword", "category", "search_conditions"]
     for u in scripts:
-        if "googleapis" in u or "gstatic" in u or "googletagmanager" in u:
+        if "/static/bundle" not in u:
             continue
         js = get(u)
         out.append(f"===== JS {u} ({len(js)} chars)")
-        found = sorted(set(m for m in pat.findall(js)
-                           if not m.endswith((".png", ".svg", ".jpg", ".css", ".woff2"))))
-        out += found[:400]
-        for kw in ("api", "fetch(", "axios", "XMLHttpRequest", "yutaiken", "category", "pref"):
-            for m in re.finditer(re.escape(kw), js):
-                out.append(f"  [{kw}] ..." + js[max(0, m.start() - 150): m.start() + 250].replace("\n", " ") + "...")
-                break
+        for kw in kws:
+            for i, m in enumerate(re.finditer(re.escape(kw), js)):
+                if i >= 8:
+                    break
+                out.append(f"  [{kw}#{i}] " + js[max(0, m.start() - 300): m.start() + 400].replace("\n", " "))
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("\n".join(out), encoding="utf-8")
     print(f"wrote {OUT} ({len(out)} lines)")
