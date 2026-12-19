@@ -10,34 +10,25 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: fetch (2 s apart)
+      - name: fetch api (2 s apart)
         run: |
           mkdir out; cd out
           UA="ShareholderBenefitMap/7.0 (+https://github.com/w-index-m/shareholder_benefit_map)"
           B=https://www.saint-marc-hd.com
           get(){ sleep 2; curl -sS -L -A "$UA" -o "$1" -w "%{http_code} $2\n" "$2" >> codes.txt || echo "fail $2" >> codes.txt; }
-          get robots.txt $B/robots.txt
-          get search_index.html $B/hd/search_index/
-          get search_br22.html "$B/hd/search/?br=22&o=0&t=list"
-          get search_o0.html "$B/hd/search/?o=0"
-          get privacy.html $B/hd/privacy/
-          get sitepolicy.html $B/hd/sitepolicy/
-          get top.html $B/
-          get investor.html $B/hd/ir/investor/
-          for s in $(grep -ohE '(src|href)="[^"]+\.(js|json)[^"]*"' search_br22.html search_index.html | sed -E 's/^(src|href)="//;s/"$//' | sort -u | head -40); do
-            case "$s" in http*) u="$s";; //*) u="https:$s";; /*) u="$B$s";; *) u="$B/hd/search/$s";; esac
-            case "$u" in *saint-marc-hd.com*) get "js_$(echo "$s" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-80)" "$u";; esac
-          done
-          get ext_katsugyu.html https://gyukatsu-kyotokatsugyu.com/store
-          get ext_nickstock.html https://www.nick-stock.com/location
-          get ext_conel.html https://hamburgconel-kyoto.com
-          get ext_motomura.html https://www.gyukatsu-motomura.com/store
-          get ext_madrague.html http://madrague.info
-          get ext_gabor.html http://madrague.info/gabor.html
-          get ext_katsugyu_robots.txt https://gyukatsu-kyotokatsugyu.com/robots.txt
-          get ext_motomura_robots.txt https://www.gyukatsu-motomura.com/robots.txt
-          get ext_nick_robots.txt https://www.nick-stock.com/robots.txt
-          cat codes.txt; ls -la; du -sh .
+          post(){ sleep 2; curl -sS -A "$UA" -H 'Content-Type: application/json' -H 'Accept: application/json, text/plain, */*' -H "Referer: $B/hd/search/" -X POST -d "$3" -o "$1" -w "%{http_code} $2 $3\n" "$2" >> codes.txt || echo "fail $2" >> codes.txt; }
+          get sitemap.html $B/hd/sitemap/
+          get brand.html $B/hd/brand/
+          post index.json $B/api/shop/search/hd/index/ '{}'
+          post p0.json $B/api/shop/search/hd/ '{"type":"list","offset":0,"limit":100}'
+          python3 - <<'PY'
+          import json
+          d=json.load(open('p0.json')); print(list(d.keys()) if isinstance(d,dict) else type(d)); print('total',d.get('total'))
+          PY
+          TOTAL=$(python3 -c "import json;print(json.load(open('p0.json')).get('total') or 0)")
+          o=100
+          while [ "$o" -lt "$TOTAL" ] && [ "$o" -lt 3000 ]; do post "p$o.json" $B/api/shop/search/hd/ "{\"type\":\"list\",\"offset\":$o,\"limit\":100}"; o=$((o+100)); done
+          tail -5 codes.txt; ls | wc -l; du -sh .
       - name: encrypt and push
         run: |
           cat > pub.pem <<'PUB'
