@@ -1,145 +1,138 @@
 # 🎫 株主優待 近隣店舗マップ
 
-株主優待PDFを読み取り、**現在地から近い順に店舗を地図表示**するStreamlitアプリです。
+株主優待が使えるお店を、**地図のピン**で表示する Streamlit アプリです。
+駅名を入れるか地図をクリックすると、そこから **1 / 3 / 5 / 10 / 20 km** 以内のお店を円で示し、近い順に一覧にします。
 
-- ✅ **APIキー不要**（OpenStreetMap / Nominatim で無料動作）
-- ✅ **複数社PDF 対応**（複数ファイルを同時読み込み）
-- ✅ **スキャンPDF対応**（OCR 自動認識）
-- ✅ **Streamlit Cloud 無料デプロイ対応**
-
----
-
-## 📸 画面イメージ
-
-```
-┌──────────────┬────────────────────────────────────────┐
-│ サイドバー    │  🗺️ インタラクティブマップ（Folium）   │
-│              │                                        │
-│ 📍 現在地     │  📍現在地（青）＋店舗（色別マーカー）  │
-│  駅名・住所  │                                        │
-│              ├────────────────────────────────────────┤
-│ 🔍 絞り込み   │  📋 店舗一覧（距離順）                 │
-│  最大距離    │  # │ 店舗名 │ 会社 │ 住所 │ 距離 │ 地図│
-│  表示件数    │                                        │
-│              │  ⬇️ CSVダウンロード                    │
-└──────────────┴────────────────────────────────────────┘
-```
+- 店舗は会社ごとの CSV(`data/stores/<会社>.csv`)を読みます。PDF を毎回読まないので速く、読み間違いも一度直せば済みます。
+- 緯度経度は前もって計算して CSV に入れてあります(GitHub Actions で毎月作り直し)。
+- ピンは会社ごとに色分け。密集した場所はまとめて表示し、拡大すると分かれます。ピンを押すと店名・住所・電話番号・会社が出ます。
+- 優待券が使えない店(PDF 末尾の注記)は「不可」「一部不可」として印を付け、既定では隠します。
 
 ---
 
-## ⚡ クイックスタート
+## ⚡ 動かし方
 
-### 1. リポジトリをクローン
-```bash
-git clone https://github.com/<your-username>/shareholder-benefit-map.git
-cd shareholder-benefit-map
-```
-
-### 2. Tesseract OCR をインストール（スキャンPDF必須）
-
-**macOS:**
-```bash
-brew install tesseract tesseract-lang
-```
-
-**Ubuntu / Debian:**
-```bash
-sudo apt update
-sudo apt install tesseract-ocr tesseract-ocr-jpn tesseract-ocr-jpn-vert
-```
-
-**Windows:**
-- [UB Mannheim Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) からインストーラーをダウンロード
-- 日本語データ（jpn.traineddata）を追加
-
-### 3. Python パッケージをインストール
 ```bash
 pip install -r requirements.txt
-```
-
-### 4. アプリを起動
-```bash
 streamlit run app.py
 ```
 
-ブラウザで `http://localhost:8501` が開きます。
+ブラウザで `http://localhost:8501` が開きます。Streamlit Community Cloud へもそのままデプロイできます(APIキー不要)。
+
+### 画面の使い方
+1. 上の「基準の場所」で **駅名・地名** か **地図をクリック** を選ぶ
+2. 駅名を入れる(例: 矢向、新宿、川崎市幸区)か、地図の上をクリックする
+3. 半径(初期値 3km)を選ぶ → 円の中のピンと、近い順の一覧が出ます
+4. 左のサイドバーで 会社・都道府県・ブランド・ことば で絞り込めます
+5. 一覧は CSV でダウンロードできます(距離つき)
+
+駅は `area_coords.py` に入っている主な駅と市区町村を先に探し、無ければ OpenStreetMap で探します。
 
 ---
 
-## 📄 PDFの使い方
+## 📁 データの形
 
-### ① アプリ上からアップロード
-アプリの「PDFを選択」ボタンから複数ファイルを一括アップロードできます。
-
-### ② pdfs/ フォルダに配置（常時読み込み）
 ```
-shareholder-benefit-map/
-└── pdfs/
-    ├── マクドナルド2024株主優待.pdf
-    ├── すかいらーく優待案内.pdf
-    ├── イオン株主優待のご案内.pdf
-    └── ...（複数社OK）
+data/
+├── companies.csv          会社の一覧(どの会社の優待か・出典・基準日)
+├── stores/
+│   └── クリレス.csv        会社ごとの店舗一覧
+├── notes/
+│   └── クリレス.txt        PDF 末尾の注記(使えない店・使い方の注意)
+└── geocode_cache.csv      住所 → 緯度経度 の控え(作り直しを速くするため)
 ```
 
-### 対応PDFの種類
-| 種類 | 対応 | 処理方法 |
-|------|------|---------|
-| テキスト形式PDF | ✅ 自動 | pdfplumber で直接読み取り |
-| スキャン画像PDF | ✅ 自動 | Tesseract OCR で認識 |
+### `data/companies.csv`
+
+| 列 | 例 | 説明 |
+|---|---|---|
+| 会社 | クリレス | アプリと CSV のファイル名で使う短い名前 |
+| 正式名称 | クリエイト・レストランツ・ホールディングス | |
+| 店舗一覧URL | https://www.createrestaurants.com/…/HP用店舗一覧（2026年9月30日時点）.pdf | 出典。作り直しのときにここから取ります |
+| 基準日 | 2026-09-30 | PDF に書いてある「○年○月○日現在」(自動で入ります) |
+| 店舗数 | 947 | 自動で入ります |
+| 更新日 | 2026-12-20 | CSV を作った日(自動) |
+| 公開 | 可 / 不可 | `不可` は規約で転載が禁じられている会社(下の「公開できない会社」) |
+
+### `data/stores/<会社>.csv`(1行目は見出し、UTF-8 BOM つき)
+
+```
+会社,店舗名,住所,電話番号,都道府県,ブランド,緯度,経度,利用可否,備考
+クリレス,レフボン コープさっぽろあいの里店,札幌市北区あいの里1-5 コープさっぽろあいの里店内,011-778-3801,北海道,レフボン,43.17…,141.40…,可,
+```
+
+- 先頭4列は **会社,店舗名,住所,電話番号**。住所は PDF の書き方のまま(都道府県は「都道府県」列)。
+- **利用可否**: `可` / `不可`(注記で使えない) / `一部不可`(SA のフードコートなど一部だけ不可) / `条件付き`(ゴルフ場内レストラン)。理由は「備考」に。
+- **緯度・経度** が空の店は、アプリが市区町村の中心のおおよその位置に「？」のピンで置きます。
+
+手で作った CSV でも、この列のとおりなら `data/stores/` に置くだけでアプリに出ます(会社名は `companies.csv` にも1行足してください)。
 
 ---
 
-## 🌐 Streamlit Cloud へのデプロイ（無料）
+## 🔒 公開できない会社(例: イオン)
 
-1. このリポジトリを **GitHub にプッシュ**
-2. [share.streamlit.io](https://share.streamlit.io) で GitHub アカウントを連携
-3. リポジトリを選択して **Deploy** をクリック
-4. 完了！パブリックURLでどこからでもアクセス可能
+このアプリは公開リポジトリから Streamlit Community Cloud で公開する前提です。店舗一覧の転載が規約で禁じられている会社は、次のように扱います。
+
+- `data/companies.csv` の **公開** を `不可` にし、**店舗一覧URL** には公式の店舗検索のページを書く(店舗 CSV はリポジトリに置かない)
+- 公開アプリでその会社を選ぶと、ピンの代わりに「公式の店舗検索」へのリンクが出ます
+- 作り直しのスクリプト(`scripts/build_stores.py`)も、公開 `不可` の会社は飛ばします
+
+### 自分だけで見る
+- 手元で動かすとき: 店舗 CSV(列は上と同じ)を `data/private/` に置く。`data/private/` は `.gitignore` 済みなので、コミットされません。置いた会社のピンが出ます(ポップアップに「手元のデータ」と出ます)
+- 公開アプリで一時的に見たいとき: サイドバーの「CSV・PDF を追加で読み込む」から CSV を読み込む。その画面の中だけで使い、どこにも保存しません
+
+## 🔄 店舗一覧の作り直し・会社の追加
+
+### 新しい会社を足す
+1. `data/companies.csv` に1行足す(`会社,正式名称,店舗一覧URL` だけ書けば、残りは自動で入ります)
+2. GitHub に push すると、Actions の **build-stores** が PDF を取ってきて `data/stores/<会社>.csv` を作り、緯度経度も入れてコミットします
+   (手で動かすときは Actions タブ → build-stores → Run workflow。会社名を入れるとその会社だけ)
+
+PDF の形が「店舗名 / 住所 / 電話番号 が列に並んだ表」ならそのまま読めます。形が違う会社は `pdf_parser.py` に読み方を足すか、上の列のとおりに CSV を手で作って置いてください。
+
+### 新しい月の PDF にする
+`data/companies.csv` の **店舗一覧URL** を新しい PDF の URL に書き換えて push するだけです。毎月 5 日にも自動で作り直します。前回との店舗の増減は Actions のログに出ます。
+
+### 手元で作り直す
+```bash
+python scripts/build_stores.py                          # 全社(URL から取得・緯度経度も計算)
+python scripts/build_stores.py --company クリレス
+python scripts/build_stores.py --company クリレス --pdf pdfs/手元の.pdf   # 手元の PDF を使う
+python scripts/build_stores.py --no-geocode             # 緯度経度は控えにある分だけ
+```
+
+- 読み取ったあと、PDF 上の電話番号の数と店舗数を比べ、合わなければ警告を出します。
+- 緯度経度は **国土地理院の住所検索** → 見つからなければ **Nominatim(OpenStreetMap)** の順に、1 秒に 1 件ずつ問い合わせます。一度引いた住所は `data/geocode_cache.csv` に残るので、次からは問い合わせません。初回は 1,000 件で 20〜30 分ほどかかります。
 
 ---
 
 ## 🏗️ ファイル構成
 
 ```
-shareholder-benefit-map/
-├── app.py              # Streamlit メインアプリ
-├── pdf_parser.py       # PDF読み取り・住所抽出（OCR対応）
-├── geocoder.py         # 住所→座標変換（Nominatim/Google）
-├── requirements.txt    # 依存パッケージ
-├── pdfs/               # 株主優待PDFをここに置く
-│   └── （PDFファイル）
-├── .streamlit/
-│   └── secrets.toml.example  # APIキー設定例
-└── README.md           # このファイル
+├── app.py               Streamlit アプリ(地図・一覧)
+├── store_data.py        CSV の列の決まりと読み込み
+├── pdf_parser.py        店舗一覧 PDF の読み取り(列の位置で読む・注記の利用不可)
+├── geocoder.py          住所の短縮と OpenStreetMap での検索(駅名探しにも使う)
+├── area_coords.py       主な駅・市区町村の座標
+├── scripts/
+│   ├── build_stores.py  PDF → CSV の作り直し
+│   └── geocode.py       住所 → 緯度経度(控えつき)
+├── .github/workflows/build-stores.yml
+├── data/                上の「データの形」
+└── pdfs/                手元に置いた PDF(作り直しの予備)
 ```
 
 ---
 
-## ⚙️ カスタマイズ
-
-### 住所抽出精度を上げたい
-`pdf_parser.py` の `ADDRESS_RE` パターンを企業PDFの形式に合わせて調整できます。
-
-### 地図スタイルを変更したい
-`app.py` の `folium.Map(tiles=...)` を変更：
-```python
-tiles="OpenStreetMap"     # 標準（デフォルト）
-tiles="CartoDB positron"  # シンプルなモノクロ
-tiles="Stamen Terrain"    # 地形図
-```
-
-### Google Maps API キーを使いたい
-Google Cloud Console で API キーを取得し、サイドバーで「Google Maps API」を選択して貼り付けます。
-精度が上がる反面、月間使用量によって料金が発生する場合があります（少量なら無料枠内）。
-
----
+## ⚠️ 出典と注意
+- 店舗情報は各社が公開している「株主様ご優待券 ご利用店舗のご案内」PDF から作っています。出典の URL と基準日は `data/companies.csv` とアプリのサイドバーにあります。
+- 店舗は月の途中でも開店・閉店・業態変更があります。お出かけ前に各社の最新の一覧でご確認ください。
+- 緯度経度は住所から機械的に求めたもので、ずれることがあります。
 
 ## 📝 ライセンス
-MIT License
+MIT License(コード)。店舗情報の権利は各社にあります。
 
-## 🙏 使用ライブラリ
-- [Streamlit](https://streamlit.io/)
+## 🙏 使用ライブラリ・データ
+- [Streamlit](https://streamlit.io/) / [streamlit-folium](https://github.com/randyzwitch/streamlit-folium) / [Folium](https://python-visualization.github.io/folium/)
 - [pdfplumber](https://github.com/jsvine/pdfplumber)
-- [pytesseract](https://github.com/madmaze/pytesseract) / [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
-- [Folium](https://python-visualization.github.io/folium/)
-- [Nominatim / OpenStreetMap](https://nominatim.org/)
+- [国土地理院 住所検索](https://msearch.gsi.go.jp/) / [Nominatim / OpenStreetMap](https://nominatim.org/)

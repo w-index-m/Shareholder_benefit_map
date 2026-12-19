@@ -1,200 +1,322 @@
 """
-株主優待 店舗検索 v11
-- 駅名入力 → 内蔵座標DB + エリア座標DBで半径N km以内の市区町村を特定
-- 該当エリアの住所を持つ店舗を絞り込み表示
-- 各店舗にGoogleマップリンク
-- 絞り込み結果をまとめてGoogleマップで開くボタン
+株主優待 近隣店舗マップ v12
+- 店舗は data/stores/<会社>.csv(緯度経度つき)を読む。PDF を毎回読まないので速い。
+- 全店舗を地図のピンで表示(会社ごとに色分け、密集地はまとめ表示)。
+- 基準の場所は「駅名・地名で入力」か「地図をクリック」。そこから 1/3/5/10/20 km 以内を
+  円で示し、その中の店舗を近い順に一覧にする。
+- PDF のアップロードは任意の追加機能(緯度経度は市区町村の中心のおおよそ)。
+- 規約で転載が禁じられている会社(companies.csv の 公開=不可)は、公開アプリでは公式の
+  店舗検索へのリンクだけを出す。data/private/ に置いた CSV や、サイドバーで読み込んだ
+  CSV があれば、その会社のピンも出す(自分用)。
 """
-import streamlit as st
-import pandas as pd
-import urllib.parse
-import math
-from pathlib import Path
-from pdf_parser import extract_stores_from_pdf
-from area_coords import AREA_COORDS, get_station_coord, get_nearby_areas
+from __future__ import annotations
 
-st.set_page_config(page_title="株主優待 店舗検索", page_icon="🎫", layout="wide")
+import html
+import math
+import urllib.parse
+
+import folium
+import pandas as pd
+import streamlit as st
+from folium.plugins import MarkerCluster
+from streamlit_folium import st_folium
+
+from area_coords import AREA_COORDS, get_station_coord, haversine
+from store_data import STORE_COLUMNS, is_public, load_all_stores, load_companies
+
+st.set_page_config(page_title="株主優待 近隣店舗マップ", page_icon="🎫", layout="wide")
+
+# folium.Icon で使える色(会社ごとに順番に割り当てる)
+PIN_COLORS = ["blue", "red", "green", "purple", "orange", "darkred",
+              "cadetblue", "darkgreen", "darkblue", "pink", "gray", "black"]
+HEX = {"blue": "#38aadd", "red": "#d63e2a", "green": "#72b026", "purple": "#d252b9",
+       "orange": "#f69730", "darkred": "#a23336", "cadetblue": "#436978",
+       "darkgreen": "#728224", "darkblue": "#0067a3", "pink": "#ff91ea",
+       "gray": "#575757", "black": "#303030"}
+RADII = [1, 3, 5, 10, 20]
+ZOOM = {1: 15, 3: 13, 5: 12, 10: 11, 20: 10}
+JAPAN = (36.2, 138.3)
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
-* { font-family: 'Noto Sans JP', sans-serif; }
-.store-card {
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-left: 5px solid #1a73e8;
-    border-radius: 6px;
-    padding: 10px 14px;
-    margin: 4px 0;
-}
-.store-name { font-size: 1em; font-weight: 700; color: #202124; }
-.store-addr { font-size: 0.85em; color: #444; margin-top: 2px; }
-.store-tel  { font-size: 0.82em; color: #888; }
-.area-hint  { font-size: 0.78em; color: #1a73e8; margin-top: 2px; }
+.store-card{background:#fff;border:1px solid #e0e0e0;border-left:5px solid var(--c);
+  border-radius:6px;padding:8px 12px;margin:6px 0}
+.store-name{font-weight:700;color:#202124}
+.store-addr{font-size:.88em;color:#444;margin-top:2px}
+.store-tel{font-size:.85em;color:#666}
+.badge{display:inline-block;font-size:.75em;padding:1px 6px;border-radius:9px;color:#fff;
+  margin-right:6px;vertical-align:middle}
+.dist{float:right;font-weight:700;color:#1a73e8}
+.warn{font-size:.8em;color:#b3261e}
+.legend span{display:inline-block;margin-right:12px;font-size:.9em}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;
+  vertical-align:middle}
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🎫 株主優待 店舗検索")
 
-# ── サイドバー ──────────────────────────────────────
+# ── データ ─────────────────────────────────────────────────
+@st.cache_data(show_spinner=False)
+def load_data():
+    return load_all_stores(), load_companies()
+
+
+def approx_coord(pref: str, address: str):
+    """緯度経度が無い店の、市区町村の中心でのおおよその位置。"""
+    addr = address[len(pref):] if pref and address.startswith(pref) else address
+    best = max((k for k in AREA_COORDS if addr.startswith(k)), key=len, default=None)
+    return AREA_COORDS.get(best) if best else None
+
+
+@st.cache_data(show_spinner=False, ttl=24 * 3600)
+def lookup_place(q: str):
+    """駅名・地名 → (lat, lon, どうやって見つけたか)。"""
+    q = q.strip()
+    if not q:
+        return None
+    exact = get_station_coord(q)
+    if exact:
+        return (*exact, "内蔵の駅データ")
+    area = AREA_COORDS.get(q) or next((v for k, v in AREA_COORDS.items() if k.endswith(q)), None)
+    if area:
+        return (*area, "市区町村の中心")
+    try:  # 内蔵に無い駅・地名は OpenStreetMap で探す
+        from geocoder import geocode_single
+        r = geocode_single(q)
+        if r:
+            return (*r, "OpenStreetMap")
+    except Exception:
+        pass
+    return None
+
+
+def parse_uploads(files):
+    rows = []
+    for f in files:
+        try:
+            if f.name.lower().endswith(".csv"):
+                df = pd.read_csv(f, dtype=str, encoding="utf-8-sig").fillna("")
+                missing = [c for c in ("会社", "店舗名", "住所") if c not in df.columns]
+                if missing:
+                    st.sidebar.error(f"❌ {f.name}: 列 {'・'.join(missing)} がありません")
+                    continue
+                for r in df.to_dict("records"):
+                    r["_手元"] = "1"
+                    rows.append(r)
+            else:
+                from pdf_parser import extract_stores_from_pdf
+                rows.extend(extract_stores_from_pdf(f, source_type="upload"))
+        except Exception as e:
+            st.sidebar.error(f"❌ {f.name}: {e}")
+    return rows
+
+
+stores, companies = load_data()
+
+# ── サイドバー(絞り込み) ───────────────────────────────────
 with st.sidebar:
-    st.header("📂 PDF読み込み")
-    uploaded = st.file_uploader("株主優待PDF", type=["pdf"], accept_multiple_files=True)
-    pdf_dir = Path("pdfs")
-    preloaded = sorted(pdf_dir.glob("*.pdf")) if pdf_dir.exists() else []
-    if preloaded:
-        st.caption(f"📁 pdfs/ から {len(preloaded)} 件を自動読み込み")
+    st.header("🔍 絞り込み")
+    with st.expander("📄 CSV・PDF を追加で読み込む(任意・自分用)"):
+        uploaded = st.file_uploader("店舗の CSV(data/stores と同じ列)か、店舗一覧 PDF",
+                                    type=["csv", "pdf"], accept_multiple_files=True)
+        st.caption("読み込んだ分はこの画面の中だけで使い、どこにも保存しません。"
+                   "PDF は位置が市区町村の中心のおおよそになります。")
+    if uploaded:
+        stores = stores + parse_uploads(uploaded)
+
+    company_names = list(dict.fromkeys([c["会社"] for c in companies] + [s["会社"] for s in stores]))
+    color_of = {c: PIN_COLORS[i % len(PIN_COLORS)] for i, c in enumerate(company_names)}
+    sel_companies = st.multiselect("会社", company_names, default=company_names)
+    prefs = list(dict.fromkeys(s["都道府県"] for s in stores if s.get("都道府県")))
+    sel_prefs = st.multiselect("都道府県(空ならすべて)", prefs)
+    brands = sorted({s.get("ブランド", "") for s in stores
+                     if s["会社"] in sel_companies and s.get("ブランド")})
+    sel_brands = st.multiselect("ブランド(空ならすべて)", brands)
+    word = st.text_input("店名・住所のことばで絞る", placeholder="例：イオンモール、渋谷")
+    hide_ng = st.checkbox("優待券が使えない店を隠す", value=True)
 
     st.divider()
-    st.header("🔍 駅名・エリア検索")
-    keyword = st.text_input(
-        "駅名・市区町村",
-        placeholder="例：矢向、横浜、新宿、川崎市幸区",
-        help="駅名を入力すると周辺エリアの店舗を半径指定で絞り込めます"
-    )
-    radius_km = st.slider("検索半径 (km)", 1, 30, 10)
+    st.subheader("出典")
+    for c in companies:
+        url = urllib.parse.quote(c["店舗一覧URL"], safe=":/?=&")
+        if is_public(c):
+            kind = "店舗一覧 PDF" if url.lower().endswith(".pdf") else "店舗検索"
+            st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
+                        f"{c.get('基準日') or '-'} 現在・{c.get('店舗数') or '-'} 店  \n"
+                        f"[{kind}]({url})")
+        else:
+            st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
+                        f"規約により店舗は載せていません。[公式の店舗検索]({url})")
 
-# ── PDF解析 ─────────────────────────────────────────
-class _FileProxy:
-    def __init__(self, p):
-        self.name = p.name
-        self._data = p.read_bytes()
-        self._pos = 0
-    def read(self, n=-1):
-        d = self._data[self._pos:]; self._pos = len(self._data); return d
-    def seek(self, p): self._pos = p
-
-sources = list(uploaded or []) + [_FileProxy(p) for p in preloaded]
-
-if not sources:
-    st.info("👆 サイドバーからPDFをアップロードしてください")
+if not stores:
+    st.title("🎫 株主優待 近隣店舗マップ")
+    st.info("data/stores/ に店舗の CSV がありません。README の「店舗一覧の作り直し」を見てください。")
     st.stop()
 
-all_stores = []
-for src in sources:
+# ── 店舗の絞り込みと位置 ─────────────────────────────────────
+rows = []
+for s in stores:
+    if s["会社"] not in sel_companies:
+        continue
+    if sel_prefs and s.get("都道府県") not in sel_prefs:
+        continue
+    if hide_ng and s.get("利用可否") == "不可":
+        continue
+    if sel_brands and s.get("ブランド") not in sel_brands:
+        continue
+    if word and not any(word in s.get(k, "") for k in ("店舗名", "ブランド", "住所")):
+        continue
+    r = dict(s)
     try:
-        all_stores.extend(extract_stores_from_pdf(src, source_type="upload"))
-    except Exception as e:
-        st.error(f"❌ {src.name}: {e}")
+        r["lat"], r["lon"], r["approx"] = float(s["緯度"]), float(s["経度"]), False
+    except (KeyError, TypeError, ValueError):
+        c = approx_coord(s.get("都道府県", ""), s.get("住所", ""))
+        r["lat"], r["lon"], r["approx"] = (c[0], c[1], True) if c else (None, None, True)
+    rows.append(r)
 
-if not all_stores:
-    st.error("店舗情報を抽出できませんでした")
-    st.stop()
-
-# ── 都道府県フィルター ──────────────────────────────
-all_prefs = sorted(set(s.get("pref", "") for s in all_stores if s.get("pref")))
-with st.sidebar:
-    selected_prefs = st.multiselect("都道府県で絞り込み", all_prefs, default=all_prefs)
-
-# ── 駅名→座標→周辺エリア絞り込み ───────────────────
-kw = keyword.strip()
-station_coord = None
-nearby_areas = []
-search_mode = "keyword"  # "station" or "keyword"
-
-if kw:
-    coord = get_station_coord(kw)
-    if coord:
-        station_coord = coord
-        nearby_areas = get_nearby_areas(coord[0], coord[1], radius_km)
-        search_mode = "station"
-
-# ── フィルタリング ───────────────────────────────────
-filtered = [s for s in all_stores if s.get("pref") in selected_prefs]
-
-if kw:
-    if search_mode == "station" and nearby_areas:
-        # 駅モード：周辺エリアの住所を持つ店舗
-        filtered = [
-            s for s in filtered
-            if any(area in s.get("address", "") for area in nearby_areas)
-        ]
+# ── 基準の場所と半径 ─────────────────────────────────────────
+st.title("🎫 株主優待 近隣店舗マップ")
+c1, c2, c3 = st.columns([1.2, 2, 1.6])
+with c1:
+    mode = st.radio("基準の場所", ["駅名・地名", "地図をクリック"], horizontal=True)
+with c2:
+    if mode == "駅名・地名":
+        place = st.text_input("駅名・地名", placeholder="例：矢向、新宿、川崎市幸区",
+                              label_visibility="collapsed")
     else:
-        # キーワードモード：住所・店舗名の部分一致
-        filtered = [
-            s for s in filtered
-            if kw in s.get("address", "") or kw in s.get("name", "")
-               or kw.replace("駅","") in s.get("address", "")
-        ]
+        st.caption("地図の上で、基準にしたい場所をクリックしてください。")
+with c3:
+    radius = st.radio("半径", RADII, index=1, horizontal=True, format_func=lambda r: f"{r}km")
 
-# ── ヘッダー表示 ─────────────────────────────────────
-if kw and search_mode == "station":
-    st.markdown(
-        f"📍 **{kw}** 周辺 **{radius_km}km** 以内のエリア: "
-        f"`{'` `'.join(nearby_areas[:6])}{'` など' if len(nearby_areas)>6 else '`'}"
-    )
-    st.markdown(f"全 **{len(all_stores)}** 件中 **{len(filtered)}** 件を表示")
-elif kw:
-    st.markdown(f"全 **{len(all_stores)}** 件中 **{len(filtered)}** 件（「{kw}」で絞り込み）")
+base = None
+base_label = ""
+if mode == "駅名・地名" and place.strip():
+    found = lookup_place(place)
+    if found:
+        base = (found[0], found[1])
+        base_label = f"{place.strip()}({found[2]})"
+    else:
+        st.warning(f"「{place}」の場所が見つかりませんでした。駅名や市区町村名で試すか、地図をクリックしてください。")
+elif mode == "地図をクリック" and st.session_state.get("clicked"):
+    base = st.session_state["clicked"]
+    base_label = f"クリックした地点({base[0]:.4f}, {base[1]:.4f})"
+
+if base:
+    for r in rows:
+        r["dist"] = haversine(base[0], base[1], r["lat"], r["lon"]) if r["lat"] is not None else None
+    near = sorted((r for r in rows if r["dist"] is not None and r["dist"] <= radius),
+                  key=lambda r: r["dist"])
+    shown = near
 else:
-    st.markdown(f"全 **{len(all_stores)}** 件を表示")
+    near = []
+    shown = [r for r in rows if r["lat"] is not None]
 
-# ── アクションボタン ─────────────────────────────────
-if filtered and kw:
-    col1, col2 = st.columns(2)
-    with col1:
-        # Googleマップで駅周辺を開く
-        gmap_q = urllib.parse.quote(kw)
-        st.link_button(
-            f"🗺️ 「{kw}」周辺をGoogleマップで開く",
-            f"https://www.google.com/maps/search/{gmap_q}",
-            use_container_width=True,
-        )
-    with col2:
-        df_dl = pd.DataFrame([{
-            "店舗名": s["name"], "住所": s["address"], "電話": s.get("tel",""),
-            "GoogleMap": "https://www.google.com/maps/search/?api=1&query="
-                         + urllib.parse.quote(s["address"])
-        } for s in filtered])
-        st.download_button(
-            "⬇️ CSVダウンロード（Googleマイマップ用）",
-            df_dl.to_csv(index=False).encode("utf-8-sig"),
-            file_name=f"優待_{kw or '全件'}.csv", mime="text/csv",
-            use_container_width=True,
-        )
+# 公開できない会社で、手元のデータも無いときは公式の店舗検索へのリンクを出す
+loaded = {r["会社"] for r in rows} | {s["会社"] for s in stores}
+for c in companies:
+    if c["会社"] in sel_companies and not is_public(c) and c["会社"] not in loaded:
+        st.info(f"**{c['会社']}** の店舗は、規約により この地図には載せていません。"
+                f"[公式の店舗検索]({urllib.parse.quote(c['店舗一覧URL'], safe=':/?=&')}) で確かめてください。"
+                "(自分用の CSV を data/private/ に置くか、左の「追加で読み込む」から読み込むとピンが出ます)")
 
-if not filtered:
-    if kw and search_mode == "station":
-        st.warning(f"「{kw}」周辺 {radius_km}km 以内に店舗が見つかりませんでした。半径を広げるか、市区町村名で直接検索してみてください。")
-    elif kw:
-        st.warning(f"「{kw}」に一致する店舗が見つかりませんでした。\n\n💡 **ヒント**: 矢向駅のような駅名は「矢向」と入力してください（駅データに登録されている場合、半径検索が使えます）")
-    else:
-        st.info("キーワードを入力してください")
-    st.stop()
+# ── 地図 ─────────────────────────────────────────────────────
+def popup_html(r) -> str:
+    e = html.escape
+    gmap = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(
+        f"{r['店舗名']} {r.get('都道府県', '')}{r['住所']}")
+    tel = r.get("電話番号", "")
+    lines = [
+        f"<span style='color:{HEX[color_of[r['会社']]]};font-weight:700'>{e(r['会社'])}</span>",
+        f"<b style='font-size:14px'>{e(r['店舗名'])}</b>",
+        f"{e(r.get('都道府県', ''))}{e(r['住所'])}",
+        f"📞 <a href='tel:{e(tel)}'>{e(tel)}</a>" if tel else "",
+        f"📏 {r['dist']:.1f} km" if r.get("dist") is not None else "",
+        f"<span style='color:#b3261e'>⚠ {e(r['利用可否'])}: {e(r.get('備考', ''))}</span>"
+        if r.get("利用可否") not in ("", "可") else "",
+        "<i style='color:#888'>位置はおおよそ(市区町村の中心)</i>" if r["approx"] else "",
+        "<i style='color:#888'>手元のデータ(公開アプリには出ません)</i>" if r.get("_手元") else "",
+        f"<a href='{gmap}' target='_blank'>Googleマップで開く</a>",
+    ]
+    return "<br>".join(x for x in lines if x)
 
-st.divider()
 
-# ── 店舗リスト ───────────────────────────────────────
-pref_order = {p: i for i, p in enumerate(all_prefs)}
-filtered_sorted = sorted(
-    filtered,
-    key=lambda s: (pref_order.get(s.get("pref",""), 999), s.get("address",""))
-)
+center = base or JAPAN
+zoom = ZOOM[radius] if base else 5
+m = folium.Map(location=center, zoom_start=zoom, tiles="OpenStreetMap", control_scale=True)
+if base:
+    folium.Circle(base, radius=radius * 1000, color="#1a73e8", weight=2,
+                  fill=True, fill_opacity=0.06).add_to(m)
+    folium.Marker(base, tooltip="基準の場所", icon=folium.Icon(color="black", icon="star")).add_to(m)
 
-cur_pref = None
-for s in filtered_sorted:
-    pref = s.get("pref", "")
-    if pref != cur_pref:
-        cur_pref = pref
-        st.subheader(f"📍 {pref}")
+cluster = MarkerCluster(options={"disableClusteringAtZoom": 15, "maxClusterRadius": 45}).add_to(m)
+for r in shown:
+    folium.Marker(
+        (r["lat"], r["lon"]),
+        tooltip=r["店舗名"],
+        popup=folium.Popup(popup_html(r), max_width=300),
+        icon=folium.Icon(color=color_of[r["会社"]],
+                         icon="cutlery" if not r["approx"] else "question-sign",
+                         prefix="glyphicon"),
+    ).add_to(cluster)
 
-    addr = s.get("address", "")
-    gmap_url = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(addr)
+legend = "".join(f"<span><i style='background:{HEX[color_of[c]]}'></i>{html.escape(c)}</span>"
+                 for c in sel_companies)
+st.markdown(f"<div class='legend'>{legend}</div>", unsafe_allow_html=True)
 
-    # どのエリアにマッチしたか表示
-    matched_area = next((a for a in nearby_areas if a in addr), "") if nearby_areas else ""
+out = st_folium(m, height=560, use_container_width=True, key="map",
+                returned_objects=["last_clicked"])
+if mode == "地図をクリック" and out and out.get("last_clicked"):
+    pt = (out["last_clicked"]["lat"], out["last_clicked"]["lng"])
+    if pt != st.session_state.get("clicked"):
+        st.session_state["clicked"] = pt
+        st.rerun()
 
-    c1, c2 = st.columns([6, 1])
-    with c1:
-        area_hint = f'<div class="area-hint">📌 {matched_area}</div>' if matched_area else ""
-        st.markdown(
-            f'<div class="store-card">'
-            f'<div class="store-name">{s.get("name","")}</div>'
-            f'<div class="store-addr">📮 {addr}</div>'
-            f'<div class="store-tel">📞 {s.get("tel","")}</div>'
-            f'{area_hint}'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-    with c2:
-        st.link_button("🗺️ 地図", gmap_url, use_container_width=True)
+# ── 一覧 ─────────────────────────────────────────────────────
+no_pos = sum(1 for r in rows if r["lat"] is None)
+approx_n = sum(1 for r in rows if r["approx"] and r["lat"] is not None)
+if base:
+    st.subheader(f"📍 {base_label} から {radius}km 以内: {len(near)} 店")
+else:
+    st.subheader(f"全 {len(rows)} 店")
+    st.caption("駅名を入れるか地図をクリックすると、そこから近い順に並びます。")
+notes = []
+if approx_n:
+    notes.append(f"{approx_n} 店は緯度経度が未計算のため、市区町村の中心のおおよその位置に置いています(？のピン)。")
+if no_pos:
+    notes.append(f"{no_pos} 店は位置が分からないため地図に出ていません。")
+if notes:
+    st.caption(" ".join(notes))
+
+LIMIT = 300
+listed = near if base else rows
+if listed:
+    cards = []
+    for r in listed[:LIMIT]:
+        e = html.escape
+        col = HEX[color_of[r["会社"]]]
+        gmap = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(
+            f"{r['店舗名']} {r.get('都道府県', '')}{r['住所']}")
+        dist = f"<span class='dist'>{r['dist']:.1f} km</span>" if r.get("dist") is not None else ""
+        warn = (f"<div class='warn'>⚠ {e(r['利用可否'])}: {e(r.get('備考', ''))}</div>"
+                if r.get("利用可否") not in ("", "可") else "")
+        tel = r.get("電話番号", "")
+        cards.append(
+            f"<div class='store-card' style='--c:{col}'>{dist}"
+            f"<span class='badge' style='background:{col}'>{e(r['会社'])}</span>"
+            f"<span class='store-name'>{e(r['店舗名'])}</span>"
+            f"<div class='store-addr'>📮 {e(r.get('都道府県', ''))}{e(r['住所'])}"
+            f" ・ <a href='{gmap}' target='_blank'>地図</a></div>"
+            f"<div class='store-tel'>📞 <a href='tel:{e(tel)}'>{e(tel)}</a></div>{warn}</div>")
+    st.markdown("".join(cards), unsafe_allow_html=True)
+    if len(listed) > LIMIT:
+        st.caption(f"ほか {len(listed) - LIMIT} 店。会社・都道府県・半径で絞り込んでください。")
+
+    cols = STORE_COLUMNS + (["距離km"] if base else [])
+    df = pd.DataFrame([{**{c: r.get(c, "") for c in STORE_COLUMNS},
+                        **({"距離km": round(r["dist"], 2)} if base else {})} for r in listed],
+                      columns=cols)
+    st.download_button("⬇️ この一覧を CSV でダウンロード",
+                       df.to_csv(index=False).encode("utf-8-sig"),
+                       file_name="優待店舗.csv", mime="text/csv")
+elif base:
+    st.info(f"{radius}km 以内に店舗がありません。半径を広げてみてください。")

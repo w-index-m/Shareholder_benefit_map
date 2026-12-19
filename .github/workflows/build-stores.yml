@@ -1,0 +1,59 @@
+# 店舗一覧 PDF → data/stores/*.csv(緯度経度つき)を作り直してコミットする。
+# - 手動: Actions タブ → build-stores → Run workflow(会社を指定すればその会社だけ)
+# - 自動: 毎月 5 日 / data/companies.csv や読み取りの仕組みを変えて push したとき
+name: build-stores
+
+on:
+  workflow_dispatch:
+    inputs:
+      company:
+        description: "会社(空なら全社)。data/companies.csv の「会社」列の名前"
+        required: false
+        default: ""
+      retry_missing:
+        description: "前回見つからなかった住所も緯度経度を引き直す"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 1 5 * *"   # 毎月 5 日 10:00 JST
+  push:
+    paths:
+      - data/companies.csv
+      - pdf_parser.py
+      - scripts/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-stores-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pdfplumber
+      - name: build
+        env:
+          COMPANY: ${{ inputs.company }}
+          RETRY_MISSING: ${{ inputs.retry_missing }}
+        run: |
+          set -- 
+          if [ -n "$COMPANY" ]; then set -- --company "$COMPANY"; fi
+          if [ "$RETRY_MISSING" = "true" ]; then set -- "$@" --retry-missing; fi
+          python scripts/build_stores.py "$@"
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "店舗一覧を作り直し(build-stores)"
+          git push
