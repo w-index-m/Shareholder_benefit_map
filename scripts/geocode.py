@@ -70,7 +70,16 @@ def clean_address(full: str) -> str:
     return _address_variants(s)[0]
 
 
+def _city(addr: str) -> str:
+    """住所の先頭の市区町村(郡)。例: 仙台市青葉区中央1-1-1 → 仙台市"""
+    m = re.match(r"^(.+?(?:市|区|郡|町|村))", addr)
+    return m.group(1) if m else ""
+
+
 def gsi(query: str, pref: str):
+    """国土地理院の住所検索。答えの住所が同じ都道府県・同じ市区町村のときだけ使う。"""
+    rest = query[len(pref):] if pref and query.startswith(pref) else query
+    city = _city(rest)
     data = _get_json(f"{GSI_URL}?{urllib.parse.urlencode({'q': query})}")
     for item in data or []:
         title = item.get("properties", {}).get("title", "")
@@ -79,7 +88,13 @@ def gsi(query: str, pref: str):
             continue
         if pref and not title.startswith(pref):
             continue
+        if city and city not in title:
+            continue
         return round(lat, 6), round(lon, 6)
+    # PDF の書き間違い(「千葉県千葉長生郡…」のように県名が重なる)をもう一度だけ試す
+    short = pref.rstrip("都道府県") if pref != "北海道" else ""
+    if short and rest.startswith(short) and len(rest) > len(short) + 2:
+        return gsi(pref + rest[len(short):], pref)
     return None
 
 
