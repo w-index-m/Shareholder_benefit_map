@@ -12,8 +12,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: python tools/discover.py > out.txt 2>&1 || true
+      - run: python tools/fetch.py > out.txt 2>&1 || true
+      - name: encrypt
+        run: |
+          if [ -f shops.json ]; then
+            gzip -9 shops.json
+            openssl rand -hex 32 > k.txt
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in shops.json.gz -out shops.enc -pass file:k.txt
+            openssl pkeyutl -encrypt -pubin -inkey tools/pub.pem -in k.txt -out k.enc
+            rm -f k.txt shops.json.gz
+          fi
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add out.txt && git commit -m "tmp output [skip ci]" && git push
+          git add out.txt; [ -f shops.enc ] && git add shops.enc k.enc
+          git commit -m "tmp output [skip ci]" && git push
