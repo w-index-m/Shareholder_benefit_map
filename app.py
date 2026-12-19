@@ -34,7 +34,6 @@ HEX = {"blue": "#38aadd", "red": "#d63e2a", "green": "#72b026", "purple": "#d252
        "darkgreen": "#728224", "darkblue": "#0067a3", "pink": "#ff91ea",
        "gray": "#575757", "black": "#303030"}
 RADII = [1, 3, 5, 10, 20]
-ZOOM = {1: 15, 3: 13, 5: 12, 10: 11, 20: 10}
 JAPAN = (36.2, 138.3)
 
 st.markdown("""
@@ -240,15 +239,22 @@ def popup_html(r) -> str:
     return "<br>".join(x for x in lines if x)
 
 
+def fit_zoom(lat: float, radius_km: float, px: int = 520) -> int:
+    """半径の円(直径)が地図の高さ px にちょうど収まるズーム。"""
+    m_per_px = radius_km * 2000 * 1.15 / px  # 少し余白を残す
+    z = math.log2(156543.03 * math.cos(math.radians(lat)) / m_per_px)
+    return max(3, min(17, int(z)))
+
+
 center = base or JAPAN
-zoom = ZOOM[radius] if base else 5
+zoom = fit_zoom(base[0], radius) if base else 5
 m = folium.Map(location=center, zoom_start=zoom, tiles="OpenStreetMap", control_scale=True)
 if base:
     folium.Circle(base, radius=radius * 1000, color="#1a73e8", weight=2,
                   fill=True, fill_opacity=0.06).add_to(m)
     folium.Marker(base, tooltip="基準の場所", icon=folium.Icon(color="black", icon="star")).add_to(m)
 
-cluster = MarkerCluster(options={"disableClusteringAtZoom": 15, "maxClusterRadius": 45}).add_to(m)
+cluster = MarkerCluster(options={"disableClusteringAtZoom": 13, "maxClusterRadius": 45}).add_to(m)
 for r in shown:
     folium.Marker(
         (r["lat"], r["lon"]),
@@ -263,7 +269,10 @@ legend = "".join(f"<span><i style='background:{HEX[color_of[c]]}'></i>{html.esca
                  for c in sel_companies)
 st.markdown(f"<div class='legend'>{legend}</div>", unsafe_allow_html=True)
 
+# center と zoom を渡すと、駅名を入れ直したり地図をクリックしたりしたときに、
+# 地図がその場所へ移って半径に合わせて拡大される(渡さないと前の表示のまま残る)
 out = st_folium(m, height=560, use_container_width=True, key="map",
+                center=center, zoom=zoom,
                 returned_objects=["last_clicked"])
 if mode == "地図をクリック" and out and out.get("last_clicked"):
     pt = (out["last_clicked"]["lat"], out["last_clicked"]["lng"])
