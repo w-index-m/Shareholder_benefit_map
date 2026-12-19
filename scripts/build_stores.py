@@ -84,6 +84,10 @@ def build_company(company: dict, pdf_path: str | None, geocoder) -> bool:
     return True
 
 
+def _is_pdf(url: str) -> bool:
+    return urllib.parse.urlsplit(url).path.lower().endswith(".pdf")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--company", help="この会社だけ作り直す(companies.csv の「会社」)")
@@ -98,6 +102,12 @@ def main():
     targets = [c for c in companies if not a.company or c["会社"] == a.company]
     if not targets:
         ap.error(f"companies.csv に「{a.company}」がありません")
+    if not a.pdf:
+        # 店舗一覧が PDF でない会社(Web の店舗検索から取る会社)は fetchers/ のスクリプトが作る
+        web = [c["会社"] for c in targets if not _is_pdf(c["店舗一覧URL"])]
+        if web:
+            print(f"PDF ではないので飛ばす: {', '.join(web)}(fetchers/ のスクリプトで作る)")
+        targets = [c for c in targets if _is_pdf(c["店舗一覧URL"])]
 
     geocoder = None
     cache_only = None
