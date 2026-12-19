@@ -1,0 +1,38 @@
+# すかいらーく優待券の店舗検索から data/stores/すかいらーく.csv を作り直してコミットする。
+# 手動: Actions タブ → fetch-skylark → Run workflow
+name: fetch-skylark
+
+on:
+  workflow_dispatch:
+  # 既定のブランチに入る前に試せるよう、この作業ブランチへの push でも動かす(マージ前に外す)
+  push:
+    branches: [claude/skylark-stores]
+    paths: [fetchers/skylark*, .github/workflows/fetch-skylark.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-skylark-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: fetch
+        run: python fetchers/skylark_discover.py
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data fetchers/_discover 2>/dev/null || true
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "すかいらーくの店舗検索を調べた結果(fetch-skylark)"
+          git push
