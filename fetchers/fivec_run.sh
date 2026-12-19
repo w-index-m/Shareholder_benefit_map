@@ -1,4 +1,5 @@
 #!/bin/bash
+# この作業ブランチでワークフローが実行する手順。ログには件数だけを出す(中身は暗号化した結果にだけ入る)。
 F=fetchers/fivec_fetch.py
 pip install -q beautifulsoup4
 python $F joyfull > out/joyfull.log 2>&1 &
@@ -13,4 +14,5 @@ python $F joyfull > out/joyfull.log 2>&1 &
    'https://www.the3rdburger.com/23ku/the-3rd-burger-otemachi-one%E5%BA%97' \
    'https://www.kaisendon-shintaro.com/shop' ) > out/extras.log 2>&1 &
 wait
-tail -n 40 out/*.log
+# 店舗の中身は公開のログに出さない(件数だけ)
+wc -l out/*.log

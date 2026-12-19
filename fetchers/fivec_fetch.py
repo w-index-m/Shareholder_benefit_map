@@ -134,7 +134,7 @@ def joyfull():
     top = get("https://www.joyfull.co.jp/shop").decode("utf-8", "ignore")
     codes = sorted({int(c) for c in re.findall(r"shop\?prefecture=(\d+)", top)})
     items = {}
-    pat = r'<a href="https://www\.joyfull\.co\.jp/shop/(\d+)"[^>]*class="result-shop-item"([^>]*)>'
+    pat = r'<a href="https://www\.joyfull\.co\.jp/shop/(\d+)"[^>]*class="result-shop-item[^"]*"([^>]*)>'
     for c in codes:
         n, pg = 0, 1
         while pg <= 30:

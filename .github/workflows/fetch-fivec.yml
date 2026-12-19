@@ -30,7 +30,7 @@ jobs:
         if: always()
         run: |
           tar czf out.tgz out
-          openssl rand -out k.bin 32
+          openssl rand -hex 32 > k.bin
           openssl enc -aes-256-cbc -pbkdf2 -salt -in out.tgz -out out.tgz.enc -pass file:k.bin
           openssl pkeyutl -encrypt -pubin -inkey fetchers/fivec_pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.bin.enc
           rm -rf out out.tgz k.bin
