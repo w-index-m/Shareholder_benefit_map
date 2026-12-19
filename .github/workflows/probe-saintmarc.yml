@@ -3,7 +3,7 @@ name: probe-saintmarc
 on:
   push:
     branches: [claude/saintmarc-probe]
-    paths: [.github/workflows/probe-saintmarc.yml]
+    paths: [.github/workflows/probe-saintmarc.yml, .github/probe/**]
 permissions:
   contents: write
 jobs:
@@ -17,18 +17,23 @@ jobs:
           B=https://www.saint-marc-hd.com
           get(){ sleep 2; curl -sS -L -A "$UA" -o "$1" -w "%{http_code} $2\n" "$2" >> codes.txt || echo "fail $2" >> codes.txt; }
           post(){ sleep 2; curl -sS -A "$UA" -H 'Content-Type: application/json' -H 'Accept: application/json, text/plain, */*' -H "Referer: $B/hd/search/" -X POST -d "$3" -o "$1" -w "%{http_code} $2 $3\n" "$2" >> codes.txt || echo "fail $2" >> codes.txt; }
-          get sitemap.html $B/hd/sitemap/
-          get brand.html $B/hd/brand/
           post index.json $B/api/shop/search/hd/index/ '{}'
           post p0.json $B/api/shop/search/hd/ '{"type":"list","offset":0,"limit":100}'
           python3 - <<'PY'
           import json
-          d=json.load(open('p0.json')); print(list(d.keys()) if isinstance(d,dict) else type(d)); print('total',d.get('total'))
+          d=json.load(open('p0.json')); print('total',d['result']['total'])
           PY
-          TOTAL=$(python3 -c "import json;print(json.load(open('p0.json')).get('total') or 0)")
+          TOTAL=$(python3 -c "import json;print(json.load(open('p0.json'))['result']['total'])")
           o=100
           while [ "$o" -lt "$TOTAL" ] && [ "$o" -lt 3000 ]; do post "p$o.json" $B/api/shop/search/hd/ "{\"type\":\"list\",\"offset\":$o,\"limit\":100}"; o=$((o+100)); done
           tail -5 codes.txt; ls | wc -l; du -sh .
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: render JS pages
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null
+          cd out && python ../repo/.github/probe/render.py ../repo/.github/probe/urls.json
       - name: encrypt and push
         run: |
           cat > pub.pem <<'PUB'
