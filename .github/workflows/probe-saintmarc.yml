@@ -17,7 +17,7 @@ jobs:
           B=https://www.saint-marc-hd.com
           get(){ sleep 2; curl -sS -L -A "$UA" -o "$1" -w "%{http_code} $2\n" "$2" >> codes.txt || echo "fail $2" >> codes.txt; }
           post(){ sleep 2; curl -sS -A "$UA" -H 'Content-Type: application/json' -H 'Accept: application/json, text/plain, */*' -H "Referer: $B/hd/search/" -X POST -d "$3" -o "$1" -w "%{http_code} $2 $3\n" "$2" >> codes.txt || echo "fail $2" >> codes.txt; }
-          tail -5 codes.txt; ls | wc -l; du -sh .
+          touch codes.txt; ls
       - uses: actions/checkout@v4
         with:
           path: repo
