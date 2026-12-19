@@ -88,3 +88,58 @@ def load_all_stores(include_private: bool = True) -> list[dict]:
                     r["_手元"] = "1"
                     rows.append(r)
     return rows
+
+
+def fetch_private_stores(repo: str, path: str, token: str, ref: str = "") -> list[dict]:
+    """非公開の GitHub リポジトリから店舗 CSV を読む(公開できない会社の自分用データ)。
+
+    repo: "owner/name"、path: CSV を置いたフォルダ(例 "stores")、token: 読み取り専用のトークン。
+    フォルダ直下の *.csv を全部読み、行に「_手元」印を付ける。
+    失敗したときは PrivateDataError(HTTP の番号だけを持つ。トークンは含めない)。
+    """
+    import csv as _csv
+    import io
+    import json
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    def get(url: str, raw: bool) -> bytes:
+        req = urllib.request.Request(url, headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github.raw" if raw else "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "ShareholderBenefitMap",
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            raise PrivateDataError(e.code) from None
+        except Exception:
+            raise PrivateDataError(0) from None
+
+    q = f"?ref={urllib.parse.quote(ref)}" if ref else ""
+    base = f"https://api.github.com/repos/{repo}/contents/"
+    listing = json.loads(get(base + urllib.parse.quote(path.strip("/")) + q, raw=False))
+    if isinstance(listing, dict):  # path が1つのファイルを指している
+        listing = [listing]
+    rows: list[dict] = []
+    for item in sorted(listing, key=lambda x: x.get("name", "")):
+        if item.get("type") != "file" or not item.get("name", "").lower().endswith(".csv"):
+            continue
+        text = get(base + urllib.parse.quote(item["path"]) + q, raw=True).decode("utf-8-sig")
+        for r in _csv.DictReader(io.StringIO(text)):
+            if r.get("会社") and r.get("店舗名"):
+                r["_手元"] = "1"
+                rows.append(r)
+    return rows
+
+
+class PrivateDataError(Exception):
+    """非公開データを読めなかった。status は HTTP の番号(通信できなければ 0)。"""
+
+    def __init__(self, status: int):
+        super().__init__(f"HTTP {status}" if status else "通信できませんでした")
+        self.status = status
+

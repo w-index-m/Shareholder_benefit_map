@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import hmac
 import html
 import math
 import urllib.parse
@@ -22,7 +23,8 @@ from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 
 from area_coords import AREA_COORDS, get_station_coord, haversine
-from store_data import STORE_COLUMNS, is_public, load_all_stores, load_companies
+from store_data import (STORE_COLUMNS, PrivateDataError, fetch_private_stores, is_public,
+                        load_all_stores, load_companies)
 
 st.set_page_config(page_title="株主優待 近隣店舗マップ", page_icon="🎫", layout="wide")
 
@@ -34,7 +36,6 @@ HEX = {"blue": "#38aadd", "red": "#d63e2a", "green": "#72b026", "purple": "#d252
        "darkgreen": "#728224", "darkblue": "#0067a3", "pink": "#ff91ea",
        "gray": "#575757", "black": "#303030"}
 RADII = [1, 3, 5, 10, 20]
-ZOOM = {1: 15, 3: 13, 5: 12, 10: 11, 20: 10}
 JAPAN = (36.2, 138.3)
 
 st.markdown("""
@@ -90,6 +91,10 @@ def lookup_place(q: str):
     return None
 
 
+def _url(c: dict) -> str:
+    return urllib.parse.quote(c["店舗一覧URL"], safe=":/?=&")
+
+
 def parse_uploads(files):
     rows = []
     for f in files:
@@ -111,6 +116,23 @@ def parse_uploads(files):
     return rows
 
 
+def private_config() -> dict | None:
+    """Streamlit の Secrets の [private_data]。無ければ None(ローカルは data/private/ を使う)。"""
+    try:
+        cfg = st.secrets.get("private_data")
+    except Exception:  # secrets.toml が無い
+        return None
+    if not cfg or not all(cfg.get(k) for k in ("repo", "token", "password")):
+        return None
+    return dict(cfg)
+
+
+@st.cache_data(ttl=3600, show_spinner="自分用のデータを読み込み中…")
+def load_private(repo: str, path: str, ref: str, _token: str) -> list[dict]:
+    # _token は先頭の _ でキャッシュのキーに入らない(値をどこにも残さない)
+    return fetch_private_stores(repo, path, _token, ref)
+
+
 stores, companies = load_data()
 
 # ── サイドバー(絞り込み) ───────────────────────────────────
@@ -123,6 +145,26 @@ with st.sidebar:
                    "PDF は位置が市区町村の中心のおおよそになります。")
     if uploaded:
         stores = stores + parse_uploads(uploaded)
+
+    cfg = private_config()
+    if cfg:
+        with st.expander("🔑 自分用のデータ"):
+            pw = st.text_input("パスワード", type="password", key="private_pw")
+            if pw:
+                st.session_state["private_ok"] = hmac.compare_digest(
+                    pw.encode(), str(cfg["password"]).encode())
+                if not st.session_state["private_ok"]:
+                    st.error("パスワードが違います")
+            if st.session_state.get("private_ok"):
+                try:
+                    priv = load_private(cfg["repo"], cfg.get("path", "stores"),
+                                        cfg.get("ref", ""), cfg["token"])
+                    stores = stores + priv
+                    st.caption(f"自分用のデータ {len(priv)} 店を表示中")
+                except PrivateDataError as e:
+                    hint = {401: "トークンが違うか期限切れです", 403: "トークンにこのリポジトリを読む権限がありません",
+                            404: "リポジトリか path が見つかりません(トークンの対象リポジトリも確認)"}
+                    st.error(f"自分用のデータを読めませんでした({e}). {hint.get(e.status, '')}")
 
     company_names = list(dict.fromkeys([c["会社"] for c in companies] + [s["会社"] for s in stores]))
     color_of = {c: PIN_COLORS[i % len(PIN_COLORS)] for i, c in enumerate(company_names)}
@@ -137,16 +179,13 @@ with st.sidebar:
 
     st.divider()
     st.subheader("出典")
-    for c in companies:
-        url = urllib.parse.quote(c["店舗一覧URL"], safe=":/?=&")
-        if is_public(c):
-            kind = "店舗一覧 PDF" if url.lower().endswith(".pdf") else "店舗検索"
-            st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
-                        f"{c.get('基準日') or '-'} 現在・{c.get('店舗数') or '-'} 店  \n"
-                        f"[{kind}]({url})")
-        else:
-            st.markdown(f"**{c['会社']}**({c['正式名称']})  \n"
-                        f"規約により店舗は載せていません。[公式の店舗検索]({url})")
+    lines = [f"- [{c['会社']}]({_url(c)}) {c.get('基準日') or '-'} 現在・{c.get('店舗数') or '-'} 店"
+             for c in companies if is_public(c)]
+    st.markdown("\n".join(lines))
+    hidden = [c for c in companies if not is_public(c)]
+    if hidden:
+        st.caption("規約により地図に載せていない会社(名前を押すと公式の店舗検索): "
+                   + "・".join(f"[{c['会社']}]({_url(c)})" for c in hidden))
 
 if not stores:
     st.title("🎫 株主優待 近隣店舗マップ")
@@ -212,12 +251,14 @@ else:
     shown = [r for r in rows if r["lat"] is not None]
 
 # 公開できない会社で、手元のデータも無いときは公式の店舗検索へのリンクを出す
+# (1社ずつではなく、まとめて1行で出す)
 loaded = {r["会社"] for r in rows} | {s["会社"] for s in stores}
-for c in companies:
-    if c["会社"] in sel_companies and not is_public(c) and c["会社"] not in loaded:
-        st.info(f"**{c['会社']}** の店舗は、規約により この地図には載せていません。"
-                f"[公式の店舗検索]({urllib.parse.quote(c['店舗一覧URL'], safe=':/?=&')}) で確かめてください。"
-                "(自分用の CSV を data/private/ に置くか、左の「追加で読み込む」から読み込むとピンが出ます)")
+link_only = [c for c in companies
+             if c["会社"] in sel_companies and not is_public(c) and c["会社"] not in loaded]
+if link_only:
+    st.caption("🔗 規約により地図に載せていない会社(名前を押すと公式の店舗検索): "
+               + "・".join(f"[{c['会社']}]({_url(c)})" for c in link_only)
+               + "。自分用の CSV があれば、左の「CSV・PDF を追加で読み込む」でピンを出せます。")
 
 # ── 地図 ─────────────────────────────────────────────────────
 def popup_html(r) -> str:
@@ -234,21 +275,28 @@ def popup_html(r) -> str:
         f"<span style='color:#b3261e'>⚠ {e(r['利用可否'])}: {e(r.get('備考', ''))}</span>"
         if r.get("利用可否") not in ("", "可") else "",
         "<i style='color:#888'>位置はおおよそ(市区町村の中心)</i>" if r["approx"] else "",
-        "<i style='color:#888'>手元のデータ(公開アプリには出ません)</i>" if r.get("_手元") else "",
+        "<i style='color:#888'>自分用のデータ(ほかの人には出ません)</i>" if r.get("_手元") else "",
         f"<a href='{gmap}' target='_blank'>Googleマップで開く</a>",
     ]
     return "<br>".join(x for x in lines if x)
 
 
+def fit_zoom(lat: float, radius_km: float, px: int = 520) -> int:
+    """半径の円(直径)が地図の高さ px にちょうど収まるズーム。"""
+    m_per_px = radius_km * 2000 * 1.15 / px  # 少し余白を残す
+    z = math.log2(156543.03 * math.cos(math.radians(lat)) / m_per_px)
+    return max(3, min(17, int(z)))
+
+
 center = base or JAPAN
-zoom = ZOOM[radius] if base else 5
+zoom = fit_zoom(base[0], radius) if base else 5
 m = folium.Map(location=center, zoom_start=zoom, tiles="OpenStreetMap", control_scale=True)
 if base:
     folium.Circle(base, radius=radius * 1000, color="#1a73e8", weight=2,
                   fill=True, fill_opacity=0.06).add_to(m)
     folium.Marker(base, tooltip="基準の場所", icon=folium.Icon(color="black", icon="star")).add_to(m)
 
-cluster = MarkerCluster(options={"disableClusteringAtZoom": 15, "maxClusterRadius": 45}).add_to(m)
+cluster = MarkerCluster(options={"disableClusteringAtZoom": 13, "maxClusterRadius": 45}).add_to(m)
 for r in shown:
     folium.Marker(
         (r["lat"], r["lon"]),
@@ -260,10 +308,13 @@ for r in shown:
     ).add_to(cluster)
 
 legend = "".join(f"<span><i style='background:{HEX[color_of[c]]}'></i>{html.escape(c)}</span>"
-                 for c in sel_companies)
+                 for c in sel_companies if c not in {x["会社"] for x in link_only})
 st.markdown(f"<div class='legend'>{legend}</div>", unsafe_allow_html=True)
 
+# center と zoom を渡すと、駅名を入れ直したり地図をクリックしたりしたときに、
+# 地図がその場所へ移って半径に合わせて拡大される(渡さないと前の表示のまま残る)
 out = st_folium(m, height=560, use_container_width=True, key="map",
+                center=center, zoom=zoom,
                 returned_objects=["last_clicked"])
 if mode == "地図をクリック" and out and out.get("last_clicked"):
     pt = (out["last_clicked"]["lat"], out["last_clicked"]["lng"])

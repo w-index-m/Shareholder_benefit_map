@@ -69,7 +69,7 @@ data/
 
 ---
 
-## 🔒 公開できない会社(例: イオン)
+## 🔒 公開できない会社(例: イオン、マクドナルド)
 
 このアプリは公開リポジトリから Streamlit Community Cloud で公開する前提です。店舗一覧の転載が規約で禁じられている会社は、次のように扱います。
 
@@ -78,8 +78,25 @@ data/
 - 作り直しのスクリプト(`scripts/build_stores.py`)も、公開 `不可` の会社は飛ばします
 
 ### 自分だけで見る
+- マクドナルド: 手元で `python fetchers/mcdonalds.py`(東京都・神奈川県。`--prefs 13 14 12` のように都道府県コードで追加)を実行すると、公式の店舗検索から 1.5 秒おきに取って `data/private/マクドナルド.csv` を作ります(緯度経度つき、約 30 分)。店舗ページで「特殊立地店舗」のアイコンが付いた店は 利用可否=`要確認`
 - 手元で動かすとき: 店舗 CSV(列は上と同じ)を `data/private/` に置く。`data/private/` は `.gitignore` 済みなので、コミットされません。置いた会社のピンが出ます(ポップアップに「手元のデータ」と出ます)
 - 公開アプリで一時的に見たいとき: サイドバーの「CSV・PDF を追加で読み込む」から CSV を読み込む。その画面の中だけで使い、どこにも保存しません
+- 公開アプリでいつも自分だけ見たいとき: 非公開リポジトリに CSV を置き、アプリがトークンで読みます。サイドバーの「🔑 自分用のデータ」にパスワードを入れたときだけピンが出て、ほかの人にはリンクだけが見えます。
+
+#### 公開アプリで自分だけ見る設定(最初の1回)
+1. GitHub で **非公開(Private)** のリポジトリを作る(例: `Shareholder_benefit_map-private`)。中に `stores/` フォルダを作り、店舗 CSV(列は上と同じ)を置く
+2. GitHub の Settings → Developer settings → **Fine-grained tokens** でトークンを作る。Repository access は **そのリポジトリだけ**、Permissions は **Contents: Read-only** だけにする
+3. Streamlit Community Cloud の Manage app → ⋮ → **Settings → Secrets** に、次の形で貼る(見本は `.streamlit/secrets.toml.example`)
+
+```toml
+[private_data]
+repo = "w-index-m/Shareholder_benefit_map-private"
+path = "stores"
+token = "（2 で作ったトークン）"
+password = "（自分で決めたパスワード）"
+```
+
+トークンとパスワードは画面やログに出しません。CSV を入れ替えたら、1 時間以内に反映されます(すぐ見たいときは Manage app → Reboot app)。
 
 ## 🔄 店舗一覧の作り直し・会社の追加
 
