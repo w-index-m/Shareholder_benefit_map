@@ -235,6 +235,29 @@ def _stations_csv() -> dict[str, tuple[float, float, str]]:
     return out
 
 
+_STATION_KINDS = {("railway", "station"), ("railway", "halt"), ("public_transport", "station"),
+                  ("building", "train_station"), ("railway", "stop"), ("public_transport", "stop_position")}
+
+
+def pick_osm_station(results: list[dict], name: str, near=None):
+    """Nominatim の結果から「<name>駅」の駅の位置を選ぶ。名前が合うものだけ。複数あれば near に近いもの。"""
+    import re
+    best = None
+    for d in results:
+        kind = (d.get("category") or d.get("class"), d.get("type"))
+        if kind not in _STATION_KINDS:
+            continue
+        nm = re.sub(r"[\s(（].*$", "", (d.get("name") or "").strip()).removesuffix("駅")
+        if nm != name:
+            continue
+        p = (float(d["lat"]), float(d["lon"]))
+        if near is None:
+            return p
+        if best is None or haversine(*p, *near) < haversine(*best, *near):
+            best = p
+    return best
+
+
 def get_station_info(name: str) -> tuple[float, float, str] | None:
     """駅名 → (緯度, 経度, 出典)。data/stations.csv を先に見て、無ければ下の内蔵の一覧(未確認)。"""
     clean = name.replace("駅", "").strip()

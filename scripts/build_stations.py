@@ -17,6 +17,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from area_coords import pick_osm_station  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 CSV = ROOT / "data" / "stations.csv"
 UA = "ShareholderBenefitMap/7.0 (station coordinates check; batch, 1 req/s)"
@@ -33,25 +36,17 @@ def dist_m(a, b):
 
 
 def osm_station(name: str, near):
-    params = urllib.parse.urlencode({"q": f"{name}駅", "format": "jsonv2", "limit": 10, "countrycodes": "jp",
-                                     "accept-language": "ja", "viewbox": f"{BOX[1]},{BOX[2]},{BOX[3]},{BOX[0]}",
-                                     "bounded": 1})
-    req = urllib.request.Request("https://nominatim.openstreetmap.org/search?" + params, headers={"User-Agent": UA})
+    in_box = BOX[0] <= near[0] <= BOX[2] and BOX[1] <= near[1] <= BOX[3]
+    q = {"q": f"{name}駅", "format": "jsonv2", "limit": 20, "countrycodes": "jp", "accept-language": "ja"}
+    if in_box:  # 関東の駅は関東の中だけで探す(同じ名前のほかの地方の駅を選ばない)
+        q.update(viewbox=f"{BOX[1]},{BOX[2]},{BOX[3]},{BOX[0]}", bounded=1)
+    req = urllib.request.Request("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(q),
+                                 headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=20) as r:
         data = json.loads(r.read())
-    best = None
-    for d in data:
-        cat, typ = d.get("category") or d.get("class"), d.get("type")
-        if not ((cat == "railway" and typ in ("station", "halt")) or (cat == "public_transport" and typ == "station")):
-            continue
-        p = (float(d["lat"]), float(d["lon"]))
-        # 名前が「<name>駅」または「<name>」で始まるもの。複数あれば元の値に近いもの
-        nm = (d.get("name") or "").removesuffix("駅")
-        if nm != name:
-            continue
-        if best is None or dist_m(p, near) < dist_m(best, near):
-            best = p
-    return best
+    p = pick_osm_station(data, name, near)
+    # 元の値から 30km 以上離れたものは、別の同じ名前の駅とみなして使わない
+    return p if p and dist_m(p, near) < 30000 else None
 
 
 def main() -> int:

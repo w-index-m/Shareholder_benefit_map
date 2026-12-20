@@ -23,7 +23,7 @@ import streamlit.components.v1 as components
 from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 
-from area_coords import AREA_COORDS, get_station_info, haversine
+from area_coords import AREA_COORDS, get_station_info, haversine, pick_osm_station
 from store_data import (STORE_COLUMNS, PrivateDataError, fetch_private_stores, is_public,
                         load_all_stores, load_companies, load_gmap_brands, load_search_links,
                         gmap_embed_url, gmap_search_url, pref_code)
@@ -73,21 +73,19 @@ def approx_coord(pref: str, address: str):
 
 @st.cache_data(show_spinner=False, ttl=24 * 3600)
 @st.cache_data(ttl=7 * 24 * 3600, show_spinner=False)
-def _osm_station(name: str):
+def _osm_station(name: str, near=None):
     """OpenStreetMap で「<name>駅」の駅の位置を探す(駅として登録されたものだけ)。"""
     try:
         import json
         import urllib.request
-        q = urllib.parse.urlencode({"q": f"{name}駅", "format": "jsonv2", "limit": 10, "countrycodes": "jp",
+        q = urllib.parse.urlencode({"q": f"{name}駅", "format": "jsonv2", "limit": 20, "countrycodes": "jp",
                                     "accept-language": "ja"})
         req = urllib.request.Request("https://nominatim.openstreetmap.org/search?" + q,
                                      headers={"User-Agent": "ShareholderBenefitMap/7.0 (station lookup)"})
         with urllib.request.urlopen(req, timeout=8) as r:
-            for d in json.loads(r.read()):
-                cat, typ = d.get("category") or d.get("class"), d.get("type")
-                if (cat == "railway" and typ in ("station", "halt")) or (cat == "public_transport" and typ == "station"):
-                    if (d.get("name") or "").removesuffix("駅") == name:
-                        return float(d["lat"]), float(d["lon"])
+            p = pick_osm_station(json.loads(r.read()), name, near)
+            # 内蔵のおおよその値から 30km 以上離れていれば、別の同じ名前の駅とみなす
+            return p if p and (near is None or haversine(*p, *near) < 30) else None
     except Exception:
         pass
     return None
@@ -102,7 +100,7 @@ def lookup_place(q: str):
     if info and info[2] == "OpenStreetMap":
         return (info[0], info[1], "駅の位置・OpenStreetMap")
     name = q.removesuffix("駅")
-    osm = _osm_station(name) if name else None
+    osm = _osm_station(name, (info[0], info[1]) if info else None) if name else None
     if osm:
         return (*osm, "駅の位置・OpenStreetMap")
     if info:  # 通信できないときは内蔵の一覧(おおよその位置)
