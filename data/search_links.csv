@@ -8,3 +8,6 @@
 イオン,,,https://www.aeon.com/store/list/?lat={lat}&lng={lon},https://www.aeon.com/store/list/
 ダスキン,ミスタードーナツ,https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode={pref},,https://md.mapion.co.jp/b/misterdonut/
 ダスキン,モスバーガー,,,https://www.mos.jp/shop/
+ひらまつ,レストラン,,,https://www.hiramatsurestaurant.jp/restaurant/
+ひらまつ,ホテル,,,https://www.hiramatsuhotels.com/
+ワタミ,,,,https://watamishopsearch.jp/
