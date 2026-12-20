@@ -105,6 +105,82 @@ def gmap_embed_url(key: str, query: str, here=None, zoom: int = 15) -> str:
     return "https://www.google.com/maps/embed/v1/search?" + urlencode(params)
 
 
+OVERPASS_URLS = ["https://overpass-api.de/api/interpreter",
+                 "https://overpass.kumi.systems/api/interpreter"]
+OVERPASS_UA = "ShareholderBenefitMap/7.0 (store pins; github.com/w-index-m/Shareholder_benefit_map)"
+# 店として扱う OpenStreetMap のタグ(ATM や銀行、看板だけのものは外す)
+_OSM_AMENITY = {"restaurant", "fast_food", "cafe", "bar", "pub", "food_court", "ice_cream", "pharmacy",
+                "marketplace"}
+
+
+def _ere(t: str) -> str:
+    """Overpass の正規表現用に記号を逃がす。"""
+    # Overpass の文字列では「\\」と書くと「\」1つになるので、正規表現の「\.」は「\\.」と書く
+    return "".join("\\\\" + ch if ch in ".^$*+?()[]{}|\\" else ch for ch in t)
+
+
+def overpass_query_text(lat: float, lon: float, radius_km: float, brands: list[str]) -> str:
+    alt = "|".join(_ere(b) for b in brands)
+    r = int(radius_km * 1000)
+    a = f"(around:{r},{lat:.5f},{lon:.5f})"
+    return (f'[out:json][timeout:25];(nwr{a}["brand"~"^({alt})"];nwr{a}["brand:ja"~"^({alt})"];'
+            f'nwr{a}["name"~"^({alt})"];nwr{a}["name:ja"~"^({alt})"];);out center tags;')
+
+
+def match_osm_brand(tags: dict, brands: list[str]) -> str:
+    """OpenStreetMap の要素のタグから、どのブランドの店かを返す(長い名前を先に照らす)。合わなければ空。"""
+    if not (tags.get("shop") or tags.get("amenity") in _OSM_AMENITY):
+        return ""
+    for b in sorted(brands, key=len, reverse=True):
+        for k in ("brand:ja", "brand", "name:ja", "name"):
+            v = (tags.get(k) or "").strip()
+            if v == b or v.startswith(b):
+                return b
+    return ""
+
+
+def osm_stores(lat: float, lon: float, radius_km: float, brands: list[str], timeout: int = 30) -> list[dict]:
+    """半径の中のブランドの店を OpenStreetMap(Overpass API)から取る。[{ブランド, 店舗名, 緯度, 経度}]。
+    つながらないときは例外(OverpassError)。"""
+    import json
+    import urllib.parse
+    import urllib.request
+    q = overpass_query_text(lat, lon, radius_km, brands)
+    last = None
+    for url in OVERPASS_URLS:
+        try:
+            req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(),
+                                         headers={"User-Agent": OVERPASS_UA})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = json.loads(r.read())
+            break
+        except Exception as e:  # 次のサーバーを試す
+            last = e
+    else:
+        raise OverpassError(str(last))
+    out, seen = [], set()
+    for el in data.get("elements", []):
+        tags = el.get("tags") or {}
+        b = match_osm_brand(tags, brands)
+        if not b:
+            continue
+        la = el.get("lat") or (el.get("center") or {}).get("lat")
+        lo = el.get("lon") or (el.get("center") or {}).get("lon")
+        if la is None or lo is None:
+            continue
+        k = (round(la, 4), round(lo, 4), b)
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append({"ブランド": b, "店舗名": tags.get("name:ja") or tags.get("name") or b,
+                    "緯度": float(la), "経度": float(lo)})
+    return out
+
+
+class OverpassError(Exception):
+    pass
+
+
 def is_public(company: dict) -> bool:
     return (company.get("公開") or "可").strip() != "不可"
 
