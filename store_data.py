@@ -86,14 +86,14 @@ def load_gmap_brands() -> list[dict]:
     return [r for r in read_csv(GMAP_BRANDS_CSV) if r.get("ブランド")]
 
 
-def gmap_search_url(brand: str, place_name: str = "", here=None) -> str:
+def gmap_search_url(brand: str, place_name: str = "", here=None, zoom: int = 15) -> str:
     """Google マップで brand を探す URL(API キー不要)。
     place_name(例: 横浜駅)があれば「横浜駅 松屋」で検索、無ければ here(緯度, 経度)を中心に検索する。"""
     from urllib.parse import quote
     if place_name:
         return "https://www.google.com/maps/search/?api=1&query=" + quote(f"{place_name} {brand}")
     lat, lon = here
-    return f"https://www.google.com/maps/search/{quote(brand)}/@{lat:.5f},{lon:.5f},15z"
+    return f"https://www.google.com/maps/search/{quote(brand)}/@{lat:.5f},{lon:.5f},{zoom}z"
 
 
 def gmap_embed_url(key: str, query: str, here=None, zoom: int = 15) -> str:
