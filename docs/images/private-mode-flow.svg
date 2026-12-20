@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Meiryo, 'Hiragino Sans', sans-serif" font-size="15">
+  <rect width="900" height="360" fill="#ffffff"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">プライベートモードのしくみ</text>
+  <!-- 1 private repo -->
+  <rect x="30" y="80" width="240" height="150" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="150" y="110" text-anchor="middle" font-weight="bold" fill="#92400e">① 非公開リポジトリ</text>
+  <text x="150" y="138" text-anchor="middle" fill="#334155">Shareholder_benefit_map-private</text>
+  <text x="150" y="166" text-anchor="middle" fill="#334155">stores/イオン.csv</text>
+  <text x="150" y="188" text-anchor="middle" fill="#334155">stores/松屋.csv …(20社)</text>
+  <text x="150" y="214" text-anchor="middle" font-size="13" fill="#92400e">ほかの人には見えない</text>
+  <!-- 2 Secrets -->
+  <rect x="330" y="80" width="240" height="150" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="450" y="110" text-anchor="middle" font-weight="bold" fill="#075985">② Streamlit の Secrets</text>
+  <text x="450" y="140" text-anchor="middle" fill="#334155">読むだけのトークン</text>
+  <text x="450" y="166" text-anchor="middle" fill="#334155">パスワード</text>
+  <text x="450" y="214" text-anchor="middle" font-size="13" fill="#075985">リポジトリには書かない</text>
+  <!-- 3 app -->
+  <rect x="630" y="80" width="240" height="150" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="750" y="110" text-anchor="middle" font-weight="bold" fill="#166534">③ 公開アプリ</text>
+  <text x="750" y="140" text-anchor="middle" fill="#334155">左の欄の上に</text>
+  <text x="750" y="164" text-anchor="middle" fill="#334155">「🔒 プライベートモード」</text>
+  <text x="750" y="194" text-anchor="middle" fill="#334155">パスワード → ピンが増える</text>
+  <path d="M272 155 H326" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M572 155 H626" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+  <!-- bottom -->
+  <rect x="30" y="262" width="400" height="74" rx="12" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="230" y="292" text-anchor="middle" font-weight="bold" fill="#0f172a">パスワードを入れた人</text>
+  <text x="230" y="318" text-anchor="middle" fill="#334155">イオン・松屋なども地図のピンで出る</text>
+  <rect x="470" y="262" width="400" height="74" rx="12" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="670" y="292" text-anchor="middle" font-weight="bold" fill="#0f172a">ほかの人</text>
+  <text x="670" y="318" text-anchor="middle" fill="#334155">今までどおり、公式サイトへのリンクだけ</text>
+</svg>
