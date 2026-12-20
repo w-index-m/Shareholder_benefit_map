@@ -1,236 +1,287 @@
-[
- {
-  "会社": "松屋",
-  "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=14&search=address",
-  "status": 200,
-  "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=14&search=address",
-  "len": 250703,
-  "title": "神奈川県の店舗一覧 | 店舗案内｜松屋フーズ",
-  "東京都": 1,
-  "神奈川県": 5,
-  "北海道": 3,
-  "新宿": 0,
-  "横浜": 17,
-  "西区": 1,
-  "川崎": 8,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+{
+ "松屋": {
+  "pages": [
+   {
+    "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=13&search=address",
+    "status": 200,
+    "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=13&search=address",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   },
+   {
+    "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "status": 200,
+    "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [
+     "parent.location",
+     "top.location"
+    ],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "松屋",
-  "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=14103&search=address",
-  "status": 200,
-  "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=14103&search=address",
-  "len": 233211,
-  "title": "神奈川県横浜市西区の店舗一覧 | 店舗案内｜松屋フーズ",
-  "東京都": 0,
-  "神奈川県": 4,
-  "北海道": 3,
-  "新宿": 0,
-  "横浜": 21,
-  "西区": 5,
-  "川崎": 8,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+ "吉野家": {
+  "pages": [
+   {
+    "url": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list?address=13&search=address",
+    "status": 200,
+    "final": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list?address=13&search=address",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   },
+   {
+    "url": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "status": 200,
+    "final": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [
+     "parent.location",
+     "top.location"
+    ],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "松屋",
-  "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=14100&search=address",
-  "status": 200,
-  "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=14100&search=address",
-  "len": 232498,
-  "title": "店舗一覧 | 店舗案内｜松屋フーズ",
-  "東京都": 0,
-  "神奈川県": 0,
-  "北海道": 3,
-  "新宿": 0,
-  "横浜": 17,
-  "西区": 1,
-  "川崎": 8,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+ "ドトール": {
+  "pages": [
+   {
+    "url": "https://shop.doutor.co.jp/doutor/spot/list?address=13&search=address",
+    "status": 200,
+    "final": "https://shop.doutor.co.jp/doutor/spot/list?address=13&search=address",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [
+     "parent.location",
+     "top.location"
+    ],
+    "terms_links": []
+   },
+   {
+    "url": "https://shop.doutor.co.jp/doutor/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "status": 200,
+    "final": "https://shop.doutor.co.jp/doutor/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [
+     "parent.location",
+     "top.location"
+    ],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "松屋",
-  "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=14130&search=address",
-  "status": 200,
-  "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=14130&search=address",
-  "len": 232498,
-  "title": "店舗一覧 | 店舗案内｜松屋フーズ",
-  "東京都": 0,
-  "神奈川県": 0,
-  "北海道": 3,
-  "新宿": 0,
-  "横浜": 17,
-  "西区": 1,
-  "川崎": 8,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+ "アークランズ": {
+  "pages": [
+   {
+    "url": "https://shop.arclandservice.co.jp/ae-shop/spot/list?address=13&search=address",
+    "status": 200,
+    "final": "https://shop.arclandservice.co.jp/ae-shop/spot/list?address=13&search=address",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [
+     "parent.location",
+     "top.location"
+    ],
+    "terms_links": []
+   },
+   {
+    "url": "https://shop.arclandservice.co.jp/ae-shop/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "status": 200,
+    "final": "https://shop.arclandservice.co.jp/ae-shop/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [
+     "parent.location",
+     "top.location"
+    ],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "松屋",
-  "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat=35.4658&lon=139.6223",
-  "status": 200,
-  "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat=35.4658&lon=139.6223",
-  "len": 329886,
-  "title": "地図の中心から検索  | 店舗案内｜松屋フーズ",
-  "東京都": 0,
-  "神奈川県": 0,
-  "北海道": 1,
-  "新宿": 0,
-  "横浜": 0,
-  "西区": 0,
-  "川崎": 0,
-  "35.4658": 4,
-  "139.6223": 4,
-  "大阪": 0
+ "ウエルシア": {
+  "pages": [
+   {
+    "url": "https://store.welcia.co.jp/welcia/spot/list?address=13&search=address",
+    "status": 200,
+    "final": "https://store.welcia.co.jp/welcia/spot/list?address=13&search=address",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   },
+   {
+    "url": "https://store.welcia.co.jp/welcia/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "status": 200,
+    "final": "https://store.welcia.co.jp/welcia/spot/list/map?search=around&lat=35.6896&lon=139.7006",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [
+     "parent.location",
+     "top.location"
+    ],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "ドトール",
-  "url": "https://shop.doutor.co.jp/doutor/spot/list?address=14&search=address",
-  "status": 200,
-  "final": "https://shop.doutor.co.jp/doutor/spot/list?address=14&search=address",
-  "len": 348242,
-  "title": "神奈川県 の 店舗一覧｜店舗検索｜株式会社ドトールコーヒー",
-  "東京都": 1,
-  "神奈川県": 5,
-  "北海道": 3,
-  "新宿": 0,
-  "横浜": 18,
-  "西区": 1,
-  "川崎": 8,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+ "イオン": {
+  "pages": [
+   {
+    "url": "https://www.aeon.com/store/list/?lat=35.6896&lng=139.7006",
+    "status": 200,
+    "final": "https://www.aeon.com/store/list/?lat=35.6896&lng=139.7006",
+    "xfo": "SAMEORIGIN",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "ドトール",
-  "url": "https://shop.doutor.co.jp/doutor/spot/list?address=14103&search=address",
-  "status": 200,
-  "final": "https://shop.doutor.co.jp/doutor/spot/list?address=14103&search=address",
-  "len": 331078,
-  "title": "神奈川県横浜市西区 の 店舗一覧｜店舗検索｜株式会社ドトールコーヒー",
-  "東京都": 0,
-  "神奈川県": 4,
-  "北海道": 3,
-  "新宿": 0,
-  "横浜": 22,
-  "西区": 5,
-  "川崎": 8,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+ "ミスタードーナツ": {
+  "pages": [
+   {
+    "url": "https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=13",
+    "status": 200,
+    "final": "https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=13",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "このサイトについて",
+      "https://www.misterdonut.jp/information/guide/index.html"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "このサイトについて",
+    "url": "https://www.misterdonut.jp/information/guide/index.html",
+    "status": 200,
+    "snippets": [
+     "アルバイト募集 よくあるご質問 お問い合わせ メニュー おすすめ ドーナツ・パイ・マフィン 飲茶 ドリンク・スープ メニュー・セット ミスドゴハン からだににじゅうまる 栄養成分・アレルギー情報 グッズ情報 Menu（EN/中文） ポン・デ・ライ",
+     "だわり サイト内検索 ショップを探す 閉じる 商品情報 おすすめ ドーナツ・パイ・マフィン 飲茶 ドリンク・スープ メニュー・セット ミスドゴハン からだににじゅうまる 栄養成分・アレルギー情報 グッズ情報 Menu（EN/中文） エンジョイmi",
+     "発生するいかなる損害に対しても責任を負うものではありません。 免責 本サイトから、もしくは本サイトにリンクされている第三者のサイトの内容は、それぞれ、個々で管理されるべきものであり、それらを利用した際に生じたいかなる損害などに対して、弊社は一切の",
+     "について 本サイトに掲載の商品・サービスの表示価格（料金）は消費税を含む総額表示となっております。 リンクについて 本サイトへのリンクは原則として自由で、事前連絡も不要です。ただし、リンクを希望されるウェブサイトの内容やリンク方法によっては、リン",
+     "をお願いする場合もあります。以下の事項をご確認のうえ、お守りくださいますようお願いいたします。 1．リンクする場合のURLはトップページ(https://www.misterdonut.jp/)としてください。 2．必ず新しいウィンドウを開く形で",
+     "ドウを開く形で設定してください。（フレーム内での展開はお断りします。） 次のようなウェブサイトからのリンクはお断りいたします。 ・ミスタードーナツや、その商品、サービスを誹謗中傷したり、信用を毀損する内容を含んだサイト ・弊社、または第三者の財産",
+     "OP お知らせ よくあるご質問 お問い合わせ 商品情報 おすすめ ドーナツ・パイ・マフィン 飲茶 ドリンク・スープ メニュー・セット ミスドゴハン からだににじゅうまる 栄養成分・アレルギー情報 グッズ情報 Menu（EN/中文） エンジョイmi"
+    ]
+   }
+  ]
  },
- {
-  "会社": "ドトール",
-  "url": "https://shop.doutor.co.jp/doutor/spot/list?address=14100&search=address",
-  "status": 200,
-  "final": "https://shop.doutor.co.jp/doutor/spot/list?address=14100&search=address",
-  "len": 330390,
-  "title": "店舗一覧｜店舗検索｜株式会社ドトールコーヒー",
-  "東京都": 0,
-  "神奈川県": 0,
-  "北海道": 3,
-  "新宿": 0,
-  "横浜": 18,
-  "西区": 1,
-  "川崎": 8,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+ "マクドナルド": {
+  "pages": [
+   {
+    "url": "https://map.mcdonalds.co.jp/",
+    "error": "<HTTPError 403: 'Forbidden'>"
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "ドトール",
-  "url": "https://shop.doutor.co.jp/doutor/spot/list?address=14130&search=address",
-  "status": 200,
-  "final": "https://shop.doutor.co.jp/doutor/spot/list?address=14130&search=address",
-  "len": 330390,
-  "title": "店舗一覧｜店舗検索｜株式会社ドトールコーヒー",
-  "東京都": 0,
-  "神奈川県": 0,
-  "北海道": 3,
-  "新宿": 0,
-  "横浜": 18,
-  "西区": 1,
-  "川崎": 8,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+ "ゼンショー": {
+  "pages": [
+   {
+    "url": "https://maps.zensho.co.jp/jp/index_map.html",
+    "status": 200,
+    "final": "https://maps.zensho.co.jp/jp/index_map.html",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "このサイトについて",
+      "https://www.zensho.co.jp/jp/terms/"
+     ],
+     [
+      "このサイトについて",
+      "https://www.zensho.co.jp/jp/terms/"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "このサイトについて",
+    "url": "https://www.zensho.co.jp/jp/terms/",
+    "status": 200,
+    "snippets": [
+     "の責任において行われるものとします。 当サイト上に掲載する文書・写真・イラスト・動画・ソフトウェア・リンクその他各種情報等については、慎重に作成、管理いたしておりますが、当社が全ての情報の正確性及び完全性を保証するものではございませんので、あらか",
+     "当社が取得した個人情報は、別途記載の「個人情報保護方針」に従って取り扱われます。 個人情報保護方針 リンクについて 他企業・他団体のサイトへのリンクは、当サイトを閲覧される皆様への円滑な情報提供を図るために設置しております。また、当社はリンク先の",
+     "サイトについて、皆様の便宜を損なわぬよう、慎重な判断に基づき選定を行っております。ただし、設置されたリンク先のサイトにつきましては、当社の管理外であり、そこで発生したお客様の問題について、当社は一切の責任を負いかねます。 リンク先のサイトは、あく"
+    ]
+   }
+  ]
  },
- {
-  "会社": "ドトール",
-  "url": "https://shop.doutor.co.jp/doutor/spot/list/map?search=around&lat=35.4658&lon=139.6223",
-  "status": 200,
-  "final": "https://shop.doutor.co.jp/doutor/spot/list/map?search=around&lat=35.4658&lon=139.6223",
-  "len": 309233,
-  "title": "地図の中心から検索  | 店舗検索｜株式会社ドトールコーヒー",
-  "東京都": 0,
-  "神奈川県": 0,
-  "北海道": 1,
-  "新宿": 0,
-  "横浜": 0,
-  "西区": 0,
-  "川崎": 0,
-  "35.4658": 4,
-  "139.6223": 4,
-  "大阪": 0
+ "コロワイド": {
+  "pages": [
+   {
+    "url": "https://www.colowide.co.jp/gs/",
+    "status": 200,
+    "final": "https://www.colowide.co.jp/gs/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "ミスド",
-  "url": "https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=14",
-  "status": 200,
-  "final": "https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=14",
-  "len": 75663,
-  "title": "神奈川県の店舗一覧｜店舗検索｜ミスタードーナツ",
-  "東京都": 1,
-  "神奈川県": 25,
-  "北海道": 1,
-  "新宿": 0,
-  "横浜": 28,
-  "西区": 3,
-  "川崎": 0,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 1
+ "ツルハ": {
+  "pages": [
+   {
+    "url": "https://shop.tsuruha-g.com/",
+    "status": 200,
+    "final": "https://shop.tsuruha-g.com/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  },
- {
-  "会社": "イオン",
-  "url": "https://www.aeon.com/store/list/?lat=35.4658&lng=139.6223",
-  "status": 200,
-  "final": "https://www.aeon.com/store/list/?lat=35.4658&lng=139.6223",
-  "len": 131651,
-  "title": "お近くのAEONを探す",
-  "東京都": 3,
-  "神奈川県": 64,
-  "北海道": 8,
-  "新宿": 0,
-  "横浜": 61,
-  "西区": 14,
-  "川崎": 0,
-  "35.4658": 7,
-  "139.6223": 7,
-  "大阪": 3
- },
- {
-  "会社": "モス",
-  "url": "https://www.mos.jp/shop/search/?pref=14",
-  "status": 200,
-  "final": "https://www.mos.jp/shop/search/?pref=14",
-  "len": 3337,
-  "title": "店舗案内結果 | 店舗案内 | モスバーガー公式サイト",
-  "東京都": 0,
-  "神奈川県": 0,
-  "北海道": 0,
-  "新宿": 0,
-  "横浜": 0,
-  "西区": 0,
-  "川崎": 0,
-  "35.4658": 0,
-  "139.6223": 0,
-  "大阪": 0
+ "モスバーガー": {
+  "pages": [
+   {
+    "url": "https://www.mos.jp/shop/",
+    "status": 200,
+    "final": "https://www.mos.jp/shop/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   }
+  ],
+  "terms": []
  }
-]
+}
