@@ -15,6 +15,7 @@ import hmac
 import json
 import html
 import math
+import time
 import urllib.parse
 
 import folium
@@ -164,10 +165,78 @@ def load_private(repo: str, path: str, ref: str, _token: str) -> list[dict]:
     return fetch_private_stores(repo, path, _token, ref)
 
 
+PM_DAYS = 30
+
+
+def _pm_key(cfg: dict) -> bytes:
+    # 覚える印の鍵。パスワードかトークンを変えると、前に覚えた印は使えなくなる
+    base = str(cfg.get("remember_secret") or f"{cfg['password']}|{cfg['token']}")
+    return hmac.new(base.encode(), b"private-mode", "sha256").digest()
+
+
+def pm_make(cfg: dict, now: float | None = None) -> str:
+    exp = int((now or time.time()) + PM_DAYS * 86400)
+    sig = hmac.new(_pm_key(cfg), str(exp).encode(), "sha256").hexdigest()[:32]
+    return f"{exp}.{sig}"
+
+
+def pm_check(cfg: dict, tok: str, now: float | None = None) -> bool:
+    try:
+        exp_s, sig = str(tok).split(".", 1)
+        exp = int(exp_s)
+    except (ValueError, TypeError):
+        return False
+    if exp < (now or time.time()):
+        return False
+    good = hmac.new(_pm_key(cfg), str(exp).encode(), "sha256").hexdigest()[:32]
+    return hmac.compare_digest(sig, good)
+
+
 stores, companies = load_data()
 
 # ── サイドバー(絞り込み) ───────────────────────────────────
 with st.sidebar:
+    # ── プライベートモード(Secrets に [private_data] があるときだけ出る) ──
+    cfg = private_config()
+    if cfg:
+        tok = st.query_params.get("pm", "")
+        if not st.session_state.get("private_ok") and tok and pm_check(cfg, tok):
+            st.session_state["private_ok"] = True
+        with st.container(border=True):
+            if st.session_state.get("private_ok"):
+                st.markdown("**🔓 プライベートモード中**")
+                try:
+                    priv = load_private(cfg["repo"], cfg.get("path", "stores"),
+                                        cfg.get("ref", ""), cfg["token"])
+                    stores = stores + priv
+                    st.caption(f"地図に載せていない会社の {len(priv):,} 店も出しています。")
+                except PrivateDataError as e:
+                    hint = {401: "トークンが違うか期限切れです", 403: "トークンにこのリポジトリを読む権限がありません",
+                            404: "リポジトリか path が見つかりません(トークンの対象リポジトリも確認)"}
+                    st.error(f"データを読めませんでした({e})。{hint.get(e.status, '')}")
+                if st.button("ログアウト", key="pm_logout", use_container_width=True):
+                    st.session_state["private_ok"] = False
+                    if "pm" in st.query_params:
+                        del st.query_params["pm"]
+                    st.rerun()
+            else:
+                with st.form("pm_form", clear_on_submit=True, border=False):
+                    pw = st.text_input("🔒 プライベートモード", type="password", placeholder="パスワード")
+                    remember = st.checkbox(f"この端末で{PM_DAYS}日覚える", value=True,
+                                           help="入ったあとのページをブックマーク(ホーム画面に追加)すると、"
+                                                "その URL から開いたときは入れ直さなくて済みます。")
+                    sent = st.form_submit_button("入る", use_container_width=True)
+                if sent and pw:
+                    if hmac.compare_digest(pw.encode(), str(cfg["password"]).encode()):
+                        st.session_state["private_ok"] = True
+                        if remember:
+                            st.query_params["pm"] = pm_make(cfg)
+                        st.rerun()
+                    else:
+                        st.error("パスワードが違います")
+        if st.session_state.get("private_ok") and "pm" in st.query_params:
+            st.caption("このページの URL には入った印が付いています。人に送らないでください。")
+
     st.header("🔍 絞り込み")
     with st.expander("📄 CSV・PDF を追加で読み込む(任意・自分用)"):
         uploaded = st.file_uploader("店舗の CSV(data/stores と同じ列)か、店舗一覧 PDF",
@@ -176,26 +245,6 @@ with st.sidebar:
                    "PDF は位置が市区町村の中心のおおよそになります。")
     if uploaded:
         stores = stores + parse_uploads(uploaded)
-
-    cfg = private_config()
-    if cfg:
-        with st.expander("🔑 自分用のデータ"):
-            pw = st.text_input("パスワード", type="password", key="private_pw")
-            if pw:
-                st.session_state["private_ok"] = hmac.compare_digest(
-                    pw.encode(), str(cfg["password"]).encode())
-                if not st.session_state["private_ok"]:
-                    st.error("パスワードが違います")
-            if st.session_state.get("private_ok"):
-                try:
-                    priv = load_private(cfg["repo"], cfg.get("path", "stores"),
-                                        cfg.get("ref", ""), cfg["token"])
-                    stores = stores + priv
-                    st.caption(f"自分用のデータ {len(priv)} 店を表示中")
-                except PrivateDataError as e:
-                    hint = {401: "トークンが違うか期限切れです", 403: "トークンにこのリポジトリを読む権限がありません",
-                            404: "リポジトリか path が見つかりません(トークンの対象リポジトリも確認)"}
-                    st.error(f"自分用のデータを読めませんでした({e}). {hint.get(e.status, '')}")
 
     company_names = list(dict.fromkeys([c["会社"] for c in companies] + [s["会社"] for s in stores]))
     color_of = {c: PIN_COLORS[i % len(PIN_COLORS)] for i, c in enumerate(company_names)}
