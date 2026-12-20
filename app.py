@@ -486,6 +486,9 @@ def link_cells(company: dict, here, here_pref: str) -> list[tuple[str, str]]:
 # ── Google マップで「駅名 ブランド名」を探す(店舗データは持たない) ─────────────────
 # 鍵(Streamlit Secrets の [google_maps] embed_key)があれば、Maps Embed API で地図をアプリ内に出す。
 # 鍵が無ければ、Google マップを別のタブで開くボタンだけを出す(キー不要)。
+GMAP_GROUP = 3  # Google マップの1回の検索に「か」でつなぐ店名の数
+
+
 def _show_iframe(src: str, height: int = 420) -> None:
     if hasattr(st, "iframe"):  # 新しい Streamlit
         st.iframe(src, height=height)
@@ -550,17 +553,26 @@ if gmap_brands:
                                "地図データ © OpenStreetMap contributors(ODbL)")
             gz = fit_zoom(base[0], radius)  # 選んだ半径が収まる拡大の度合い
             where_txt = base_name if mode == "駅名・地名" else "クリックした地点"
-            # Google マップは「OR」を扱えず最初の店名だけで探すが、「か」でつなぐと両方出る
+            # Google マップは「OR」を扱えず、「か」でつなぐと出るが、試すと3語までが確実だった
+            # (20語つなぐと最初の2語しか出なかった)。なので3語ずつのボタンに分ける
             g_words = words if narrowed else [main_of[c] for c in picked_cos if c in main_of]
-            all_q = "か".join(g_words)
-            st.markdown(
-                f"<a href='{e(gmap_search_url(all_q, '', base, gz))}' target='_blank' rel='noopener' "
-                f"style='display:block;margin:6px 0;padding:14px 16px;border-radius:12px;"
-                f"background:#4f46e5;color:#fff;text-decoration:none;font-weight:700;text-align:center;"
-                f"font-size:1.05em'>🔎 {e(where_txt)}を中心に Google マップで探す"
-                f"({len(g_words)}店)</a>", unsafe_allow_html=True)
-            st.caption(f"「{all_q[:40]}{'…' if len(all_q) > 40 else ''}」のように「か」でつないで1つの検索にします。"
-                       "出ない会社があるときは、下の会社ごとのボタンを使ってください。")
+            groups = [g_words[i:i + GMAP_GROUP] for i in range(0, len(g_words), GMAP_GROUP)]
+            bigs = []
+            for i, grp in enumerate(groups, 1):
+                num = f" {i}/{len(groups)}" if len(groups) > 1 else ""
+                bigs.append(
+                    f"<a href='{e(gmap_search_url('か'.join(grp), '', base, gz))}' target='_blank' rel='noopener' "
+                    f"style='display:block;margin:6px 0;padding:12px 16px;border-radius:12px;"
+                    f"background:#4f46e5;color:#fff;text-decoration:none;font-weight:700;text-align:center'>"
+                    f"🔎 Google マップで探す{num}: {e('・'.join(grp))}</a>")
+            SHOW_BIG = 3  # 最初から見せるボタンの数。残りは折りたたむ
+            st.markdown("".join(bigs[:SHOW_BIG]), unsafe_allow_html=True)
+            if len(bigs) > SHOW_BIG:
+                with st.expander(f"残りの Google マップ検索({len(bigs) - SHOW_BIG}本)"):
+                    st.markdown("".join(bigs[SHOW_BIG:]), unsafe_allow_html=True)
+            st.caption(f"{e(where_txt)}を中心に、選んだ半径に合わせて開きます。1つのボタンで3つの店名まで"
+                       "「か」でつないで探します(それより多いと一部しか出ないため)。")
+            all_q = "か".join(g_words[:GMAP_GROUP])
             co_btns = "".join(
                 f"<a href='{e(gmap_search_url(main_of[c], '', base, gz))}' target='_blank' rel='noopener' "
                 f"style='display:inline-block;margin:3px 6px 3px 0;padding:5px 12px;border-radius:16px;"
