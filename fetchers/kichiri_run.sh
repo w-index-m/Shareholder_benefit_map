@@ -1,2 +1,2 @@
 set -e
-python fetchers/kichiri_probe.py
+python fetchers/kichiri.py
