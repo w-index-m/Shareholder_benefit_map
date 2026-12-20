@@ -1,0 +1,10 @@
+会社,ラベル,都道府県URL,近くURL,全体URL
+松屋,,https://pkg.navitime.co.jp/matsuyafoods/spot/list?address={pref}&search=address,https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat={lat}&lon={lon},https://pkg.navitime.co.jp/matsuyafoods/
+吉野家,,https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list?address={pref}&search=address,https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list/map?search=around&lat={lat}&lon={lon},https://stores.yoshinoya-holdings.com/yoshinoya-holdings/
+ドトール,,https://shop.doutor.co.jp/doutor/spot/list?address={pref}&search=address,https://shop.doutor.co.jp/doutor/spot/list/map?search=around&lat={lat}&lon={lon},https://shop.doutor.co.jp/doutor/
+アークランズ,かつや・からやま ほか,https://shop.arclandservice.co.jp/ae-shop/spot/list?address={pref}&search=address,https://shop.arclandservice.co.jp/ae-shop/spot/list/map?search=around&lat={lat}&lon={lon},https://shop.arclandservice.co.jp/ae-shop/
+ツルハ,ウエルシア,https://store.welcia.co.jp/welcia/spot/list?address={pref}&search=address,https://store.welcia.co.jp/welcia/spot/list/map?search=around&lat={lat}&lon={lon},https://store.welcia.co.jp/welcia/
+ツルハ,ツルハ,,,https://shop.tsuruha-g.com/
+イオン,,,https://www.aeon.com/store/list/?lat={lat}&lng={lon},https://www.aeon.com/store/list/
+ダスキン,ミスタードーナツ,https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode={pref},,https://md.mapion.co.jp/b/misterdonut/
+ダスキン,モスバーガー,,,https://www.mos.jp/shop/
