@@ -11,6 +11,8 @@ fetchers/kichiri.py
 - PDF に載っている店はすべて「可」(国内・店内飲食のみ。デリバリー・テイクアウトの事前決済は不可)。
 - 緯度経度は scripts/geocode.py(国土地理院 → Nominatim、控えは data/geocode_cache.csv)。
 - アクセスは PDF の 1 件だけ。
+- companies.csv の店舗一覧URL は優待のページ(PDF ではない)にする。PDF の URL だと
+  scripts/build_stores.py が汎用の読み取りで作り直してしまうため。
 
 使い方:
     python fetchers/kichiri.py                 # PDF を取得して作り直す
@@ -179,7 +181,7 @@ def main():
     if row is None:
         row = {k: "" for k in COMPANY_COLUMNS}
         companies.append(row)
-    row.update({"会社": COMPANY, "正式名称": OFFICIAL_NAME, "店舗一覧URL": PDF_URL,
+    row.update({"会社": COMPANY, "正式名称": OFFICIAL_NAME, "店舗一覧URL": BENEFIT_URL,
                 "基準日": meta["as_of"], "店舗数": str(len(stores)),
                 "更新日": dt.datetime.now(JST).strftime("%Y-%m-%d"), "公開": "可"})
     write_csv(COMPANIES_CSV, companies, COMPANY_COLUMNS)
