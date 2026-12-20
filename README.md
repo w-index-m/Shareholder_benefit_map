@@ -153,3 +153,11 @@ MIT License(コード)。店舗情報の権利は各社にあります。
 - [Streamlit](https://streamlit.io/) / [streamlit-folium](https://github.com/randyzwitch/streamlit-folium) / [Folium](https://python-visualization.github.io/folium/)
 - [pdfplumber](https://github.com/jsvine/pdfplumber)
 - [国土地理院 住所検索](https://msearch.gsi.go.jp/) / [Nominatim / OpenStreetMap](https://nominatim.org/)
+
+### Google マップで近くの店を探す
+
+駅名を入れるか地図をクリックすると、地図の下に「横浜駅の松屋」のようなボタンが出ます。押すと Google マップの検索(「横浜駅 松屋」)が別のタブで開きます。地図をクリックしたときは、その地点を中心に検索します。
+
+- 出すお店は、地図に載せていない会社のブランドから選べます(最初は松屋・吉野家・マクドナルド)。「ほかのお店」に名前を入れれば、それも探せます。
+- ブランドの一覧は `data/gmap_brands.csv`(会社,ブランド,最初から選ぶ)です。会社一覧にある会社のブランドだけが出ます。
+- 店舗データは持たず、Google の API キーも使いません。

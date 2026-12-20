@@ -24,7 +24,8 @@ from streamlit_folium import st_folium
 
 from area_coords import AREA_COORDS, get_station_coord, haversine
 from store_data import (STORE_COLUMNS, PrivateDataError, fetch_private_stores, is_public,
-                        load_all_stores, load_companies, load_search_links, pref_code)
+                        load_all_stores, load_companies, load_gmap_brands, load_search_links,
+                        gmap_search_url, pref_code)
 
 st.set_page_config(page_title="株主優待 近隣店舗マップ", page_icon="🎫", layout="wide")
 
@@ -364,6 +365,34 @@ def link_cells(company: dict, here, here_pref: str) -> list[tuple[str, str]]:
                 cells.append((f"{head}全国の店舗検索(都道府県では絞れません)", r["全体URL"]))
     return cells
 
+
+# ── Google マップで「駅名 ブランド名」を探す(店舗データは持たない。キー不要) ───────────
+link_names = {c["会社"] for c in link_only}
+gmap_brands = [b for b in load_gmap_brands() if b["会社"] in link_names]
+if gmap_brands:
+    st.markdown("**🗺️ Google マップで近くの店を探す**")
+    opts = [b["ブランド"] for b in gmap_brands]
+    first = [b["ブランド"] for b in gmap_brands if b.get("最初から選ぶ")]
+    picked = st.pills("探すお店", opts, default=first, selection_mode="multi",
+                      key="gmap_brands", label_visibility="collapsed") or []
+    extra = st.text_input("ほかのお店(任意)", key="gmap_extra",
+                          placeholder="例: ガスト, コメダ珈琲店(カンマ区切り)")
+    words = list(picked) + [w.strip() for w in extra.replace("、", ",").split(",") if w.strip()]
+    if not base:
+        st.caption("駅名を入れるか地図をクリックすると、その近くを Google マップで開くボタンが出ます。")
+    elif not words:
+        st.caption("探すお店を選んでください。")
+    else:
+        e = html.escape
+        q_name = base_name if mode == "駅名・地名" else ""
+        btns = "".join(
+            f"<a href='{e(gmap_search_url(w, q_name, base))}' target='_blank' rel='noopener' "
+            f"style='display:inline-block;margin:4px 6px 4px 0;padding:8px 14px;border-radius:18px;"
+            f"border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;text-decoration:none;"
+            f"font-size:.95em'>{e(base_name if q_name else '近く')}の{e(w)}</a>" for w in words)
+        st.markdown(f"<div>{btns}</div>", unsafe_allow_html=True)
+        st.caption("Google マップが別のタブで開きます。"
+                   + ("駅名とお店の名前で検索します。" if q_name else "クリックした地点を中心に検索します。"))
 
 if link_only:
     search_links = load_search_links()
