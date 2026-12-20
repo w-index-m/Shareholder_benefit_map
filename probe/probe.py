@@ -3,7 +3,7 @@
 import json, re, time, urllib.request, urllib.error, urllib.parse
 LAT, LON = 35.6896, 139.7006
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-PAGES = {
+PAGES0 = {
  "松屋": ["https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=13&search=address",
           "https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat={lat}&lon={lon}"],
  "吉野家": ["https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list?address=13&search=address",
@@ -22,7 +22,22 @@ PAGES = {
  "ツルハ": ["https://shop.tsuruha-g.com/"],
  "モスバーガー": ["https://www.mos.jp/shop/"],
 }
-TERMS_HINT = re.compile(r"利用規約|サイトポリシー|サイトのご利用|ご利用にあたって|このサイトについて|当サイトについて|ご利用条件|リンクについて|サイト利用")
+TOPS = {
+ "松屋": ["https://www.matsuyafoods.co.jp/", "https://pkg.navitime.co.jp/matsuyafoods/"],
+ "吉野家": ["https://www.yoshinoya.com/", "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/"],
+ "ドトール": ["https://www.doutor.co.jp/"],
+ "アークランズ": ["https://www.arclands.co.jp/", "https://www.arclandservice.co.jp/"],
+ "ウエルシア": ["https://www.welcia.co.jp/"],
+ "イオン": ["https://www.aeon.com/", "https://www.aeon.info/"],
+ "マクドナルド": ["https://www.mcdonalds.co.jp/"],
+ "コロワイド": ["https://www.colowide.co.jp/"],
+ "ツルハ": ["https://www.tsuruha.co.jp/", "https://www.tsuruha-hd.com/"],
+ "モスバーガー": ["https://www.mos.jp/"],
+ "NAVITIME(店舗検索の運営)": ["https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=13&search=address"],
+}
+PAGES = TOPS
+BUSTCTX = ["https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat=35.6896&lon=139.7006"]
+TERMS_HINT = re.compile(r"規約|ポリシー|免責|著作権|利用規約|サイトポリシー|サイトのご利用|ご利用にあたって|このサイトについて|当サイトについて|ご利用条件|リンクについて|サイト利用")
 KEY = re.compile(r"フレーム|frame|リンク")
 BUST = re.compile(r"top\.location|window\.top\s*!==?\s*window|self\s*!==?\s*top|parent\.location")
 
@@ -69,7 +84,7 @@ for co, urls in PAGES.items():
     seen, terms = set(), []
     for r in rows:
         for txt, href in r.get("terms_links", []):
-            if href in seen or len(terms) >= 3:
+            if href in seen or len(terms) >= 4:
                 continue
             seen.add(href)
             t = {"title": txt, "url": href}
@@ -87,4 +102,13 @@ for co, urls in PAGES.items():
             terms.append(t)
             time.sleep(1)
     out[co] = {"pages": rows, "terms": terms}
+ctx = []
+for u in BUSTCTX:
+    try:
+        st, fin, h, body = get(u)
+        for m in BUST.finditer(body):
+            ctx.append(body[max(0, m.start()-160): m.end()+120])
+    except Exception as e:
+        ctx.append(repr(e)[:200])
+out["_bust_context"] = ctx[:6]
 json.dump(out, open("probe.json", "w"), ensure_ascii=False, indent=1)
