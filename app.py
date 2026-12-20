@@ -41,6 +41,7 @@ HEX = {"blue": "#38aadd", "red": "#d63e2a", "green": "#72b026", "purple": "#d252
        "darkgreen": "#728224", "darkblue": "#0067a3", "pink": "#ff91ea",
        "gray": "#575757", "darkpurple": "#5b396b", "lightred": "#ff8e7f", "black": "#303030"}
 RADII = [1, 3, 5, 10, 20]
+DEFAULT_PLACE = "川崎駅"  # 開いたときの基準の場所
 JAPAN = (36.2, 138.3)
 
 st.markdown("""
@@ -250,7 +251,7 @@ with c1:
     mode = st.radio("基準の場所", ["駅名・地名", "地図をクリック"], horizontal=True)
 with c2:
     if mode == "駅名・地名":
-        place = st.text_input("駅名・地名", placeholder="例：矢向、新宿、川崎市幸区",
+        place = st.text_input("駅名・地名", value=DEFAULT_PLACE, placeholder="例：矢向、新宿、川崎市幸区",
                               label_visibility="collapsed")
     else:
         place = ""
