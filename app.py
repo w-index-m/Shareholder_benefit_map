@@ -401,8 +401,7 @@ if gmap_brands:
     for c in picked_cos:
         bs = [b for b in gmap_brands if b["会社"] == c]
         opts += [b["ブランド"] for b in bs]
-        main = [b["ブランド"] for b in bs if b.get("最初から選ぶ")]
-        default += main or [b["ブランド"] for b in bs if b.get("会社を選んだら選ぶ")]
+        default += [b["ブランド"] for b in bs]  # 会社を選んだら、その会社のブランドを全部選ぶ
     picked = []
     if opts:
         # 会社の選び方が変わったら、ブランドの選択を選び直す(key を変える)
@@ -425,8 +424,8 @@ if gmap_brands:
         chunks = [words[i:i + CHUNK] for i in range(0, len(words), CHUNK)]
         key = _embed_key()
         if key:
-            shown = words[:8]
-            groups = chunks if len(words) > 1 else []
+            shown = words[:8] if len(words) <= 8 else []  # お店が多いときは、まとめのタブだけにする
+            groups = (chunks if len(words) > 1 else [])[:4]
             g_labels = ["まとめて" if len(groups) == 1 else f"まとめて{i}" for i in range(1, len(groups) + 1)]
             tabs = st.tabs(g_labels + shown)
             for t, grp in zip(tabs, groups):
@@ -439,8 +438,8 @@ if gmap_brands:
                 with t:
                     q = f"{q_name} {w}" if q_name else w
                     _show_iframe(gmap_embed_url(key, q, base))
-            if len(words) > 8:
-                st.caption("地図は最初の8つまでです。残りは下のボタンから開けます。")
+            if len(chunks) > 4:
+                st.caption("アプリの中の地図は、まとめ検索の最初の4つまでです。残りは下のボタンから開けます。")
         where_txt = base_name if q_name else "近く"
         bigs = []
         for i, grp in enumerate(chunks, 1):
@@ -450,7 +449,11 @@ if gmap_brands:
                 f"style='display:block;margin:6px 0;padding:12px 16px;border-radius:12px;"
                 f"background:#4f46e5;color:#fff;text-decoration:none;font-weight:600;text-align:center'>"
                 f"🔎 まとめて探す{num}: {e(where_txt)}の {e('・'.join(grp))}</a>")
-        st.markdown("".join(bigs), unsafe_allow_html=True)
+        SHOW_BIG = 3  # 最初から見せるまとめ検索のボタンの数。残りは折りたたむ
+        st.markdown("".join(bigs[:SHOW_BIG]), unsafe_allow_html=True)
+        if len(bigs) > SHOW_BIG:
+            with st.expander(f"残りのまとめ検索({len(bigs) - SHOW_BIG}本)"):
+                st.markdown("".join(bigs[SHOW_BIG:]), unsafe_allow_html=True)
         st.caption("Google マップが別のタブで開きます。"
                    + ("駅名とお店の名前を OR でつないで検索します" if q_name else "クリックした地点を中心に検索します")
                    + (f"(1つの検索に{CHUNK}店まで。多いと結果が崩れやすいため分けています)。" if len(chunks) > 1 else "。"))
