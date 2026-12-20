@@ -19,6 +19,7 @@ COMPANIES_CSV = DATA_DIR / "companies.csv"
 GEOCODE_CACHE_CSV = DATA_DIR / "geocode_cache.csv"
 # 地図に載せていない会社のブランド名(Google マップで「駅名 ブランド名」を探すリンクに使う)
 GMAP_BRANDS_CSV = DATA_DIR / "gmap_brands.csv"
+COMPANY_GROUPS_CSV = DATA_DIR / "company_groups.csv"
 # 地図に載せていない会社の、公式の店舗検索を都道府県・場所で絞るリンクの決まり
 SEARCH_LINKS_CSV = DATA_DIR / "search_links.csv"
 # 自分用の CSV(.gitignore 済み)。公開できない会社の店舗はここに置くと手元でだけ出る。
@@ -84,6 +85,13 @@ def load_search_links() -> dict[str, list[dict]]:
 def load_gmap_brands() -> list[dict]:
     """[{会社, ブランド, 最初から選ぶ, 会社を選んだら選ぶ}]。Google マップ検索に使うブランド名(店舗データではない)。"""
     return [r for r in read_csv(GMAP_BRANDS_CSV) if r.get("ブランド")]
+
+
+def load_company_groups() -> dict[str, str]:
+    """{会社: くくり}(例: 持ち帰り・中食)。同じくくりの会社は Google マップの同じボタンで探す。"""
+    if not COMPANY_GROUPS_CSV.exists():
+        return {}
+    return {r["会社"]: r["くくり"] for r in read_csv(COMPANY_GROUPS_CSV) if r.get("会社") and r.get("くくり")}
 
 
 def gmap_search_url(brand: str, place_name: str = "", here=None, zoom: int = 15) -> str:
