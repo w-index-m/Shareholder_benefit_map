@@ -94,6 +94,20 @@ def load_company_groups() -> dict[str, str]:
     return {r["会社"]: r["くくり"] for r in read_csv(COMPANY_GROUPS_CSV) if r.get("会社") and r.get("くくり")}
 
 
+def load_company_extra_terms() -> dict[str, list[str]]:
+    """{会社: [一緒に探す語]}(company_groups.csv の「一緒に探す」、| で区切る)。
+    例: ロック・フィールドは「RF1/いとはん/ベジテリア」のように店名が続く店があるので、
+    「RF 1」だけのボタンのほかに「RF 1かいとはんかベジテリア」のボタンも出す。"""
+    if not COMPANY_GROUPS_CSV.exists():
+        return {}
+    out = {}
+    for r in read_csv(COMPANY_GROUPS_CSV):
+        ws = [w.strip() for w in (r.get("一緒に探す") or "").split("|") if w.strip()]
+        if r.get("会社") and ws:
+            out[r["会社"]] = ws
+    return out
+
+
 def gmap_search_url(brand: str, place_name: str = "", here=None, zoom: int = 15) -> str:
     """Google マップで brand を探す URL(API キー不要)。
     place_name(例: 横浜駅)があれば「横浜駅 松屋」で検索、無ければ here(緯度, 経度)を中心に検索する。"""
