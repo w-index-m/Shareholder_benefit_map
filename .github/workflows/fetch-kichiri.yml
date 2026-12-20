@@ -1,0 +1,37 @@
+# きちりの公式「株主ご優待 対象店舗一覧」PDF から data/stores/きちり.csv を作り直してコミットする。
+# 手動: Actions タブ → fetch-kichiri → Run workflow
+name: fetch-kichiri
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 6 * *"   # 毎月 6 日 11:00 JST(公式 PDF が更新されていれば取り直す)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-kichiri-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pdfplumber
+      - name: fetch
+        run: python fetchers/kichiri.py
+      - name: commit
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "きちりの店舗一覧を作り直し(fetch-kichiri)"
+          git push
