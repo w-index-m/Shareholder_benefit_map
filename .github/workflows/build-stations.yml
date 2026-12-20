@@ -1,0 +1,33 @@
+# 内蔵の駅の緯度経度を OpenStreetMap の駅の位置で確かめて data/stations.csv を直し、コミットする。
+# - 手動: Actions タブ → build-stations → Run workflow
+# - 自動: scripts/build_stations.py を変えて push したとき
+name: build-stations
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/build_stations.py
+      - .github/workflows/build-stations.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python scripts/build_stations.py
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stations.csv
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "駅の緯度経度を OpenStreetMap で確かめて直す(build-stations)"
+          git push

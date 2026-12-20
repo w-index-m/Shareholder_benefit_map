@@ -23,7 +23,7 @@ import streamlit.components.v1 as components
 from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 
-from area_coords import AREA_COORDS, get_station_coord, haversine
+from area_coords import AREA_COORDS, get_station_info, haversine
 from store_data import (STORE_COLUMNS, PrivateDataError, fetch_private_stores, is_public,
                         load_all_stores, load_companies, load_gmap_brands, load_search_links,
                         gmap_embed_url, gmap_search_url, pref_code)
@@ -72,14 +72,41 @@ def approx_coord(pref: str, address: str):
 
 
 @st.cache_data(show_spinner=False, ttl=24 * 3600)
+@st.cache_data(ttl=7 * 24 * 3600, show_spinner=False)
+def _osm_station(name: str):
+    """OpenStreetMap で「<name>駅」の駅の位置を探す(駅として登録されたものだけ)。"""
+    try:
+        import json
+        import urllib.request
+        q = urllib.parse.urlencode({"q": f"{name}駅", "format": "jsonv2", "limit": 10, "countrycodes": "jp",
+                                    "accept-language": "ja"})
+        req = urllib.request.Request("https://nominatim.openstreetmap.org/search?" + q,
+                                     headers={"User-Agent": "ShareholderBenefitMap/7.0 (station lookup)"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            for d in json.loads(r.read()):
+                cat, typ = d.get("category") or d.get("class"), d.get("type")
+                if (cat == "railway" and typ in ("station", "halt")) or (cat == "public_transport" and typ == "station"):
+                    if (d.get("name") or "").removesuffix("駅") == name:
+                        return float(d["lat"]), float(d["lon"])
+    except Exception:
+        pass
+    return None
+
+
 def lookup_place(q: str):
-    """駅名・地名 → (lat, lon, どうやって見つけたか)。"""
+    """駅名・地名 → (lat, lon, どうやって見つけたか)。駅なら3つ目は「…の駅の位置」で始まる。"""
     q = q.strip()
     if not q:
         return None
-    exact = get_station_coord(q)
-    if exact:
-        return (*exact, "内蔵の駅データ")
+    info = get_station_info(q)
+    if info and info[2] == "OpenStreetMap":
+        return (info[0], info[1], "駅の位置・OpenStreetMap")
+    name = q.removesuffix("駅")
+    osm = _osm_station(name) if name else None
+    if osm:
+        return (*osm, "駅の位置・OpenStreetMap")
+    if info:  # 通信できないときは内蔵の一覧(おおよその位置)
+        return (info[0], info[1], "駅の位置・内蔵のおおよその値")
     area = AREA_COORDS.get(q) or next((v for k, v in AREA_COORDS.items() if k.endswith(q)), None)
     if area:
         return (*area, "市区町村の中心")
@@ -232,14 +259,16 @@ with c3:
 
 base = None
 base_label = ""
+base_src = ""  # 中心の座標の出どころ(画面に出す)
 base_name = ""  # リンクの文字に使う短い名前(例: 新宿駅)
 if mode == "駅名・地名" and place.strip():
     found = lookup_place(place)
     if found:
         base = (found[0], found[1])
-        base_label = f"{place.strip()}({found[2]})"
         q = place.strip()
-        base_name = q if found[2] != "内蔵の駅データ" or q.endswith("駅") else q + "駅"
+        base_name = q if not found[2].startswith("駅の位置") or q.endswith("駅") else q + "駅"
+        base_label = base_name
+        base_src = found[2]
     else:
         st.warning(f"「{place}」の場所が見つかりませんでした。駅名や市区町村名で試すか、地図をクリックしてください。")
 elif mode == "地図をクリック" and st.session_state.get("clicked"):
@@ -467,6 +496,8 @@ no_pos = sum(1 for r in rows if r["lat"] is None)
 approx_n = sum(1 for r in rows if r["approx"] and r["lat"] is not None)
 if base:
     st.subheader(f"📍 {base_label} から {radius}km 以内: {len(near)} 店")
+    st.caption(f"中心(地図の ★): {base[0]:.5f}, {base[1]:.5f}"
+               + (f"({base_src})" if base_src else "(地図でクリックした地点)"))
 else:
     st.subheader(f"全 {len(rows)} 店")
     st.caption("駅名を入れるか地図をクリックすると、そこから近い順に並びます。")

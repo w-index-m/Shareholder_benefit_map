@@ -221,6 +221,31 @@ def get_nearby_areas(lat: float, lng: float, radius_km: float = 10.0) -> list[st
     return result
 
 
+def _stations_csv() -> dict[str, tuple[float, float, str]]:
+    """data/stations.csv(駅,緯度,経度,出典)。OpenStreetMap で確かめた値が入る。"""
+    import csv
+    from pathlib import Path
+    out = {}
+    p = Path(__file__).resolve().parent / "data" / "stations.csv"
+    try:
+        for r in csv.DictReader(open(p, encoding="utf-8")):
+            out[r["駅"]] = (float(r["緯度"]), float(r["経度"]), r.get("出典") or "")
+    except (OSError, KeyError, ValueError):
+        pass
+    return out
+
+
+def get_station_info(name: str) -> tuple[float, float, str] | None:
+    """駅名 → (緯度, 経度, 出典)。data/stations.csv を先に見て、無ければ下の内蔵の一覧(未確認)。"""
+    clean = name.replace("駅", "").strip()
+    if not clean:
+        return None
+    table = _stations_csv()
+    if clean in table:
+        return table[clean]
+    return None  # 部分一致はしない(「川崎市幸区」を川崎駅にしないため)
+
+
 def get_station_coord(name: str) -> tuple[float, float] | None:
     """駅名・地名から座標を返す（部分一致）"""
     # 内蔵の主要駅データ
