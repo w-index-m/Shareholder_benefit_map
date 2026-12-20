@@ -1,82 +1,90 @@
-"""公式の店舗検索で、都道府県・市区町村・緯度経度の絞り込み URL が効くかを調べる。
-ページの中身は保存しない(数と題名だけ)。"""
-import json, re, time, urllib.request, urllib.error
-LAT, LON = 35.6896, 139.7006   # 新宿駅
-NAV = {
- "松屋": "https://pkg.navitime.co.jp/matsuyafoods",
- "吉野家": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings",
- "ドトール": "https://shop.doutor.co.jp/doutor",
- "ウエルシア": "https://store.welcia.co.jp/welcia",
- "アークランズ": "https://pkg.navitime.co.jp/ae-shop",
+"""公式の店舗検索ページを iframe で埋め込めるかを調べる(X-Frame-Options / CSP frame-ancestors / フレーム外し JS)。
+あわせて、サイトの規約らしきページで「フレーム」「リンク」の書き方を短く拾う。ページの本文は保存しない。"""
+import json, re, time, urllib.request, urllib.error, urllib.parse
+LAT, LON = 35.6896, 139.7006
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+PAGES = {
+ "松屋": ["https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=13&search=address",
+          "https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat={lat}&lon={lon}"],
+ "吉野家": ["https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list?address=13&search=address",
+          "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list/map?search=around&lat={lat}&lon={lon}"],
+ "ドトール": ["https://shop.doutor.co.jp/doutor/spot/list?address=13&search=address",
+          "https://shop.doutor.co.jp/doutor/spot/list/map?search=around&lat={lat}&lon={lon}"],
+ "アークランズ": ["https://shop.arclandservice.co.jp/ae-shop/spot/list?address=13&search=address",
+          "https://shop.arclandservice.co.jp/ae-shop/spot/list/map?search=around&lat={lat}&lon={lon}"],
+ "ウエルシア": ["https://store.welcia.co.jp/welcia/spot/list?address=13&search=address",
+          "https://store.welcia.co.jp/welcia/spot/list/map?search=around&lat={lat}&lon={lon}"],
+ "イオン": ["https://www.aeon.com/store/list/?lat={lat}&lng={lon}"],
+ "ミスタードーナツ": ["https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=13"],
+ "マクドナルド": ["https://map.mcdonalds.co.jp/"],
+ "ゼンショー": ["https://maps.zensho.co.jp/jp/index_map.html"],
+ "コロワイド": ["https://www.colowide.co.jp/gs/"],
+ "ツルハ": ["https://shop.tsuruha-g.com/"],
+ "モスバーガー": ["https://www.mos.jp/shop/"],
 }
-nav_paths = [
- "/spot/list?address=13&search=address", "/address/list?address=13&search=address",
- "/spot/list?address=13104&search=address", "/address/list?address=13104&search=address",
- "/spot/list?search=around&lat={lat}&lon={lon}", "/around/list?lat={lat}&lon={lon}",
- "/spot/list/map?search=around&lat={lat}&lon={lon}", "/search/map?lat={lat}&lon={lon}",
- "/spot/list?lat={lat}&lon={lon}", "/map?lat={lat}&lon={lon}",
-]
-OTHER = {
- "イオン": ["https://www.aeon.com/store/list/?pref=13", "https://www.aeon.com/store/list/?prefecture=13",
-           "https://www.aeon.com/store/list/tokyo/", "https://www.aeon.com/store/list/?lat={lat}&lng={lon}"],
- "マクドナルド": ["https://map.mcdonalds.co.jp/map/13", "https://map.mcdonalds.co.jp/map/13104",
-           "https://map.mcdonalds.co.jp/search?lat={lat}&lng={lon}", "https://map.mcdonalds.co.jp/map?lat={lat}&lng={lon}",
-           "https://map.mcdonalds.co.jp/?lat={lat}&lng={lon}"],
- "ゼンショー": ["https://maps.zensho.co.jp/jp/index_map.html?pref=13", "https://maps.zensho.co.jp/jp/?lat={lat}&lng={lon}",
-           "https://maps.zensho.co.jp/jp/list/13/", "https://maps.zensho.co.jp/jp/index_list.html?pref=13"],
- "コロワイド": ["https://www.colowide.co.jp/gs/?pref=13", "https://www.colowide.co.jp/gs/search/?pref=13",
-           "https://www.colowide.co.jp/gs/?prefecture=13", "https://www.colowide.co.jp/gs/?lat={lat}&lng={lon}"],
- "トリドール": ["https://stores.toridoll.com/?pref=13", "https://stores.toridoll.com/search?q=新宿",
-           "https://stores.toridoll.com/?lat={lat}&lng={lon}"],
- "コメダ": ["https://www.komeda.co.jp/shop/?pref=13", "https://www.komeda.co.jp/search/shoplist.php?pref=13",
-           "https://www.komeda.co.jp/shop/list.php?pref=13", "https://www.komeda.co.jp/shop/?lat={lat}&lng={lon}"],
- "ハニーズ": ["https://www.honeys.co.jp/shop?pref=13", "https://www.honeys.co.jp/shop?prefecture=13",
-           "https://www.honeys.co.jp/shop/list?pref=13", "https://www.honeys.co.jp/shop?area=13"],
- "ビックカメラ": ["https://www.biccamera.com/bc/i/shop/shoplist/index.jsp?area=kanto",
-           "https://www.biccamera.com/bc/i/shop/shoplist/index.jsp#kanto"],
- "ツルハ": ["https://shop.tsuruha-g.com/?pref=13", "https://shop.tsuruha-g.com/search?pref=13",
-           "https://shop.tsuruha-g.com/spot/list?address=13&search=address",
-           "https://shop.tsuruha-g.com/address/list?address=13&search=address"],
- "ミスタードーナツ": ["https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=13",
-           "https://md.mapion.co.jp/b/misterdonut/around/?lat={lat}&lon={lon}",
-           "https://md.mapion.co.jp/b/misterdonut/search/?lat={lat}&lon={lon}"],
- "モス": ["https://www.mos.jp/shop/?pref=13", "https://www.mos.jp/shop/search/?pref=13",
-           "https://www.mos.jp/shop/result/?lat={lat}&lng={lon}"],
- "ルノアール": ["https://www.ginza-renoir.co.jp/shopsearch/?pref=13", "https://www.ginza-renoir.co.jp/shopsearch/?pref=東京都",
-           "https://www.ginza-renoir.co.jp/shopsearch/?area=tokyo"],
- "東和フード": ["https://www.towafood-net.co.jp/shop/store/?pref=13", "https://www.towafood-net.co.jp/shop/store/?pref=東京都",
-           "https://www.towafood-net.co.jp/shop/store/?area=13"],
- "ユナイテッド&コレクティブ": ["https://shoplist.teke-teke.com/?pref=13", "https://shoplist.teke-teke.com/search?pref=13",
-           "https://shoplist.teke-teke.com/?prefecture=東京都"],
- "ヨシックス": ["https://yossix-shop.com/?pref=13", "https://yossix-shop.com/pref/13", "https://yossix-shop.com/search?pref=13",
-           "https://yossix-shop.com/?lat={lat}&lng={lon}"],
-}
-urls = []
-YLAT, YLON = 35.4658, 139.6223  # 横浜駅
-for k, b in {"松屋": "https://pkg.navitime.co.jp/matsuyafoods", "ドトール": "https://shop.doutor.co.jp/doutor"}.items():
-    for q in ["/spot/list?address=14&search=address", "/spot/list?address=14103&search=address",
-              "/spot/list?address=14100&search=address", "/spot/list?address=14130&search=address"]:
-        urls.append((k, q, b + q))
-    urls.append((k, "map", b + "/spot/list/map?search=around&lat=%s&lon=%s" % (YLAT, YLON)))
-urls += [("ミスド", "", "https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=14"),
-         ("イオン", "", "https://www.aeon.com/store/list/?lat=%s&lng=%s" % (YLAT, YLON)),
-         ("モス", "", "https://www.mos.jp/shop/search/?pref=14")]
-out = []
-for k, tmpl, u in urls:
-    url = u.format(lat=LAT, lon=LON)
-    rec = {"会社": k, "url": url}
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; link-check)"})
-        with urllib.request.urlopen(req, timeout=25) as r:
-            body = r.read(3_000_000).decode("utf-8", "replace")
-            rec.update(status=r.status, final=r.geturl())
-    except urllib.error.HTTPError as e:
-        rec.update(status=e.code); body = ""
-    except Exception as e:
-        rec.update(status=0, err=type(e).__name__); body = ""
-    t = re.search(r"<title>(.*?)</title>", body, re.S)
-    rec.update(len=len(body), title=(t.group(1).strip()[:80] if t else ""),
-               **{w: body.count(w) for w in ["東京都", "神奈川県", "北海道", "新宿", "横浜", "西区", "川崎", "35.4658", "139.6223", "大阪"]})
-    out.append(rec); print(json.dumps(rec, ensure_ascii=False))
-    time.sleep(1.5)
+TERMS_HINT = re.compile(r"利用規約|サイトポリシー|サイトのご利用|ご利用にあたって|このサイトについて|当サイトについて|ご利用条件|リンクについて|サイト利用")
+KEY = re.compile(r"フレーム|frame|リンク")
+BUST = re.compile(r"top\.location|window\.top\s*!==?\s*window|self\s*!==?\s*top|parent\.location")
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "ja"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        body = r.read(800000)
+        cs = r.headers.get_content_charset() or "utf-8"
+        return r.status, r.geturl(), dict(r.headers), body.decode(cs, "replace")
+
+def strip(html):
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.S | re.I)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))
+
+out = {}
+for co, urls in PAGES.items():
+    rows = []
+    for u in urls:
+        u = u.format(lat=LAT, lon=LON)
+        rec = {"url": u}
+        try:
+            st, fin, h, body = get(u)
+            hl = {k.lower(): v for k, v in h.items()}
+            csp = hl.get("content-security-policy", "")
+            fa = re.search(r"frame-ancestors[^;]*", csp)
+            meta_csp = re.search(r'http-equiv=["\']?content-security-policy[^>]*content=["\']([^"\']*)', body, re.I)
+            rec.update(status=st, final=fin, xfo=hl.get("x-frame-options", ""),
+                       frame_ancestors=fa.group(0) if fa else "",
+                       meta_frame_ancestors=(re.search(r"frame-ancestors[^;]*", meta_csp.group(1)).group(0)
+                                             if meta_csp and "frame-ancestors" in meta_csp.group(1) else ""),
+                       bust_js=sorted(set(m.group(0) for m in BUST.finditer(body)))[:4])
+            # 規約らしきリンク
+            links = []
+            for m in re.finditer(r'<a[^>]+href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', body, re.S | re.I):
+                txt = strip(m.group(2)).strip()
+                if TERMS_HINT.search(txt):
+                    links.append((txt[:30], urllib.parse.urljoin(fin, m.group(1))))
+            rec["terms_links"] = links[:6]
+        except Exception as e:
+            rec["error"] = repr(e)[:200]
+        rows.append(rec)
+        time.sleep(1)
+    # 規約ページ(重複を除いて最大3つ)
+    seen, terms = set(), []
+    for r in rows:
+        for txt, href in r.get("terms_links", []):
+            if href in seen or len(terms) >= 3:
+                continue
+            seen.add(href)
+            t = {"title": txt, "url": href}
+            try:
+                st, fin, h, body = get(href)
+                text = strip(body)
+                snips = []
+                for m in KEY.finditer(text):
+                    s = text[max(0, m.start() - 50): m.end() + 70]
+                    if not any(s[:40] in x for x in snips):
+                        snips.append(s)
+                t.update(status=st, snippets=snips[:8])
+            except Exception as e:
+                t["error"] = repr(e)[:200]
+            terms.append(t)
+            time.sleep(1)
+    out[co] = {"pages": rows, "terms": terms}
 json.dump(out, open("probe.json", "w"), ensure_ascii=False, indent=1)
