@@ -486,7 +486,7 @@ def link_cells(company: dict, here, here_pref: str) -> list[tuple[str, str]]:
 # ── Google マップで「駅名 ブランド名」を探す(店舗データは持たない) ─────────────────
 # 鍵(Streamlit Secrets の [google_maps] embed_key)があれば、Maps Embed API で地図をアプリ内に出す。
 # 鍵が無ければ、Google マップを別のタブで開くボタンだけを出す(キー不要)。
-GMAP_GROUP = 3  # Google マップの1回の検索に「か」でつなぐ店名の数
+GMAP_GROUP = 4  # Google マップの1回の検索に「か」でつなぐ店名の数(試すと4つまで出た)
 
 
 def _show_iframe(src: str, height: int = 420) -> None:
@@ -553,8 +553,8 @@ if gmap_brands:
                                "地図データ © OpenStreetMap contributors(ODbL)")
             gz = fit_zoom(base[0], radius)  # 選んだ半径が収まる拡大の度合い
             where_txt = base_name if mode == "駅名・地名" else "クリックした地点"
-            # Google マップは「OR」を扱えず、「か」でつなぐと出るが、試すと3語までが確実だった
-            # (20語つなぐと最初の2語しか出なかった)。なので3語ずつのボタンに分ける
+            # Google マップは「OR」を扱えず、「か」でつなぐと出るが、試すと4語までが確実だった
+            # (20語つなぐと最初の2語しか出なかった)。なので4語ずつのボタンに分ける
             g_words = words if narrowed else [main_of[c] for c in picked_cos if c in main_of]
             groups = [g_words[i:i + GMAP_GROUP] for i in range(0, len(g_words), GMAP_GROUP)]
             bigs = []
@@ -570,7 +570,7 @@ if gmap_brands:
             if len(bigs) > SHOW_BIG:
                 with st.expander(f"残りの Google マップ検索({len(bigs) - SHOW_BIG}本)"):
                     st.markdown("".join(bigs[SHOW_BIG:]), unsafe_allow_html=True)
-            st.caption(f"{e(where_txt)}を中心に、選んだ半径に合わせて開きます。1つのボタンで3つの店名まで"
+            st.caption(f"{e(where_txt)}を中心に、選んだ半径に合わせて開きます。1つのボタンで4つの店名まで"
                        "「か」でつないで探します(それより多いと一部しか出ないため)。")
             all_q = "か".join(g_words[:GMAP_GROUP])
             co_btns = "".join(
