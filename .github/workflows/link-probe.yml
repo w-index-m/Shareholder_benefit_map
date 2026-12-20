@@ -1,0 +1,19 @@
+# 一時的: 公式の店舗検索の絞り込み URL を調べる(調べ終わったらこのブランチごと消す)
+name: link-probe
+on:
+  push:
+    branches: [claude/link-probe]
+    paths: [probe/**, .github/workflows/link-probe.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd probe && python3 probe.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe/probe.json && git commit -m "probe result" && git push
