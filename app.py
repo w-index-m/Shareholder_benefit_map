@@ -26,18 +26,20 @@ from streamlit_folium import st_folium
 
 from area_coords import AREA_COORDS, get_station_coord, haversine
 from store_data import (STORE_COLUMNS, PrivateDataError, fetch_private_stores, is_public,
-                        load_all_stores, load_companies, load_gmap_brands, load_search_links,
+                        OverpassError, load_all_stores, load_companies, load_gmap_brands, load_search_links,
+                        osm_stores,
                         gmap_embed_url, gmap_search_url, pref_code)
 
 st.set_page_config(page_title="株主優待 近隣店舗マップ", page_icon="🎫", layout="wide")
 
 # folium.Icon で使える色(会社ごとに順番に割り当てる)
 PIN_COLORS = ["blue", "red", "green", "purple", "orange", "darkred",
-              "cadetblue", "darkgreen", "darkblue", "pink", "gray", "black"]
+              "cadetblue", "darkgreen", "darkblue", "pink", "gray", "darkpurple", "lightred"]
+# 黒は OpenStreetMap で見つけた店(地図に載せていない会社)のピンに使うので、会社の色には使わない
 HEX = {"blue": "#38aadd", "red": "#d63e2a", "green": "#72b026", "purple": "#d252b9",
        "orange": "#f69730", "darkred": "#a23336", "cadetblue": "#436978",
        "darkgreen": "#728224", "darkblue": "#0067a3", "pink": "#ff91ea",
-       "gray": "#575757", "black": "#303030"}
+       "gray": "#575757", "darkpurple": "#5b396b", "lightred": "#ff8e7f", "black": "#303030"}
 RADII = [1, 3, 5, 10, 20]
 JAPAN = (36.2, 138.3)
 
@@ -265,6 +267,41 @@ link_only = [c for c in companies
              if c["会社"] in sel_companies and not is_public(c) and c["会社"] not in loaded]
 # 案内は地図の下(リンクの表)にまとめる
 
+# 地図に載せていない会社のブランド名(Google マップと OpenStreetMap で探すのに使う。店舗データではない)
+link_names = {c["会社"] for c in link_only}
+gmap_brands = [b for b in load_gmap_brands() if b["会社"] in link_names]
+gmap_cos = list(dict.fromkeys(b["会社"] for b in gmap_brands))
+
+
+def _picked_brands() -> tuple[list[str], list[str]]:
+    """選んでいる会社とブランド(地図の下の選択欄の値。まだ無ければ全部)。"""
+    cos = [c for c in (st.session_state.get("gmap_cos") or gmap_cos) if c in gmap_cos] \
+        if "gmap_cos" in st.session_state else gmap_cos
+    opts = [b["ブランド"] for c in cos for b in gmap_brands if b["会社"] == c]
+    picked = st.session_state.get("gmap_brands_" + "|".join(cos), opts)
+    return cos, [w for w in picked if w in opts]
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def _osm_cached(lat: float, lon: float, radius_km: float, brands: tuple[str, ...]):
+    return osm_stores(lat, lon, radius_km, list(brands))
+
+
+osm_found, osm_error = [], ""
+if base and gmap_brands and st.session_state.get("osm_on"):
+    _cos, _brands = _picked_brands()
+    if _brands:
+        try:
+            with st.spinner("OpenStreetMap で近くの店を探しています…"):
+                osm_found = _osm_cached(round(base[0], 4), round(base[1], 4), float(radius), tuple(_brands))
+        except OverpassError:
+            osm_error = "OpenStreetMap につながらなかったため、店を出せませんでした。少し待ってから試してください。"
+        brand_co = {b["ブランド"]: b["会社"] for b in gmap_brands}
+        for o in osm_found:
+            o["会社"] = brand_co.get(o["ブランド"], "")
+            o["dist"] = haversine(base[0], base[1], o["緯度"], o["経度"])
+        osm_found = [o for o in osm_found if o["dist"] <= radius]
+
 # ── 地図 ─────────────────────────────────────────────────────
 def popup_html(r) -> str:
     e = html.escape
@@ -345,8 +382,24 @@ else:
                              prefix="glyphicon"),
         ).add_to(cluster)
 
+if osm_found:  # OpenStreetMap で見つけた店(地図に載せていない会社)。黒いピンで重ねる
+    fg = folium.FeatureGroup(name="OpenStreetMap の店").add_to(m)
+    for o in osm_found:
+        gq = urllib.parse.quote(o["店舗名"])
+        folium.Marker(
+            (o["緯度"], o["経度"]), tooltip=f"{o['店舗名']}(OpenStreetMap)",
+            popup=folium.Popup(
+                f"<b>{html.escape(o['会社'])}</b><br><b style='font-size:14px'>{html.escape(o['店舗名'])}</b><br>"
+                f"📏 {o['dist']:.1f} km<br><a href='https://www.google.com/maps/search/{gq}/@{o['緯度']:.5f},"
+                f"{o['経度']:.5f},17z' target='_blank'>Googleマップで開く</a><br>"
+                "<i style='color:#888'>© OpenStreetMap contributors</i>", max_width=300),
+            icon=folium.Icon(color="black", icon="shopping-cart", prefix="glyphicon"),
+        ).add_to(fg)
+
 legend = "".join(f"<span><i style='background:{HEX[color_of[c]]}'></i>{html.escape(c)}</span>"
                  for c in sel_companies if c not in {x["会社"] for x in link_only})
+if osm_found:
+    legend += "<span><i style='background:#303030'></i>OpenStreetMap の店(地図に載せていない会社)</span>"
 st.markdown(f"<div class='legend'>{legend}</div>", unsafe_allow_html=True)
 
 # center と zoom を渡すと、駅名を入れ直したり地図をクリックしたりしたときに、
@@ -406,10 +459,6 @@ def link_cells(company: dict, here, here_pref: str) -> list[tuple[str, str]]:
 # ── Google マップで「駅名 ブランド名」を探す(店舗データは持たない) ─────────────────
 # 鍵(Streamlit Secrets の [google_maps] embed_key)があれば、Maps Embed API で地図をアプリ内に出す。
 # 鍵が無ければ、Google マップを別のタブで開くボタンだけを出す(キー不要)。
-link_names = {c["会社"] for c in link_only}
-gmap_brands = [b for b in load_gmap_brands() if b["会社"] in link_names]
-
-
 def _show_iframe(src: str, height: int = 420) -> None:
     if hasattr(st, "iframe"):  # 新しい Streamlit
         st.iframe(src, height=height)
@@ -425,8 +474,8 @@ def _embed_key() -> str:
 
 
 if gmap_brands:
-    st.markdown("**🗺️ 地図に載せていない会社の店を Google マップで探す**")
-    cos = list(dict.fromkeys(b["会社"] for b in gmap_brands))
+    st.markdown("**🗺️ 地図に載せていない会社の店を探す**")
+    cos = gmap_cos
     # 選ぶのは会社だけ。最初から全部選んでおき、会社を選べばその会社のブランドが全部入る
     picked_cos = st.pills("会社", cos, default=cos, selection_mode="multi", key="gmap_cos") or []
     btn_area = st.container()  # ボタンは会社の選択のすぐ下に出す(中身は下で決める)
@@ -437,42 +486,65 @@ if gmap_brands:
             # 会社の選び方が変わったら、ブランドの選択を選び直す(key を変える)
             picked = st.pills("お店(ブランド)", opts, default=opts, selection_mode="multi",
                               key="gmap_brands_" + "|".join(picked_cos)) or []
-        extra = st.text_input("ほかのお店(任意)", key="gmap_extra",
+        extra = st.text_input("ほかのお店(任意・Google マップだけ)", key="gmap_extra",
                               placeholder="お店の名前。例: サイゼリヤ(いくつかならカンマで区切る)")
     # 駅名・地名と同じ語は、お店の名前ではないので外す(例: 「矢向駅」を入れたとき)
     _place = place.strip()
     _skip = {x for x in (_place, _place.removesuffix("駅"), base_name, base_name.removesuffix("駅")) if x}
     extras = [w.strip() for w in extra.replace("、", ",").split(",") if w.strip()]
     words = list(dict.fromkeys(list(picked) + [w for w in extras if w not in _skip]))
+    # 会社ごとの主なお店(gmap_brands.csv の各社の最初のブランド)
+    main_of = {}
+    for b in gmap_brands:
+        main_of.setdefault(b["会社"], b["ブランド"])
+    narrowed = set(picked) != set(opts) or bool(extras)  # 「お店を細かく選ぶ」で変えたか
     with btn_area:
+        st.toggle("OpenStreetMap の店も上の地図に出す", key="osm_on",
+                  help="選んだ会社の店を OpenStreetMap から探して、黒いピンで地図に重ねます。")
         if not base:
-            st.caption("駅名を入れるか地図をクリックすると、その近くの店を Google マップで探せます。")
+            st.caption("駅名を入れるか地図をクリックすると、その近くの店を探せます。")
         elif not words:
             st.caption("探す会社を選んでください。")
         else:
             e = html.escape
+            if st.session_state.get("osm_on"):
+                if osm_error:
+                    st.warning(osm_error)
+                else:
+                    cnt = {}
+                    for o in osm_found:
+                        cnt[o["会社"]] = cnt.get(o["会社"], 0) + 1
+                    per = "・".join(f"{c} {n}店" for c, n in sorted(cnt.items(), key=lambda x: -x[1]))
+                    none = len([c for c in picked_cos if not cnt.get(c)])
+                    st.caption(f"OpenStreetMap で見つかった店({radius}km 以内): {len(osm_found)} 店"
+                               + (f"({per})" if per else "")
+                               + (f"。ほかの {none} 社は0店" if none and per else "")
+                               + "。OpenStreetMap に登録されていない店は出ません。"
+                               "地図データ © OpenStreetMap contributors(ODbL)")
             gz = fit_zoom(base[0], radius)  # 選んだ半径が収まる拡大の度合い
             where_txt = base_name if mode == "駅名・地名" else "クリックした地点"
-            all_q = " OR ".join(words)
+            # Google マップは「OR」を扱えず最初の店名だけで探すが、「か」でつなぐと両方出る
+            g_words = words if narrowed else [main_of[c] for c in picked_cos if c in main_of]
+            all_q = "か".join(g_words)
             st.markdown(
                 f"<a href='{e(gmap_search_url(all_q, '', base, gz))}' target='_blank' rel='noopener' "
                 f"style='display:block;margin:6px 0;padding:14px 16px;border-radius:12px;"
                 f"background:#4f46e5;color:#fff;text-decoration:none;font-weight:700;text-align:center;"
                 f"font-size:1.05em'>🔎 {e(where_txt)}を中心に Google マップで探す"
-                f"(半径{radius}km・{len(words)}店)</a>", unsafe_allow_html=True)
-            st.caption("選んだ会社のお店を1つの検索にまとめて、別のタブで開きます。お店が多いと一部しか"
-                       "出ないことがあるので、そのときは「お店を細かく選ぶ」で絞るか、下のお店ごとのボタンを使ってください。")
+                f"({len(g_words)}店)</a>", unsafe_allow_html=True)
+            st.caption(f"「{all_q[:40]}{'…' if len(all_q) > 40 else ''}」のように「か」でつないで1つの検索にします。"
+                       "出ない会社があるときは、下の会社ごとのボタンを使ってください。")
+            co_btns = "".join(
+                f"<a href='{e(gmap_search_url(main_of[c], '', base, gz))}' target='_blank' rel='noopener' "
+                f"style='display:inline-block;margin:3px 6px 3px 0;padding:5px 12px;border-radius:16px;"
+                f"border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;text-decoration:none;"
+                f"font-size:.9em'>{e(c)}</a>" for c in picked_cos if c in main_of)
+            st.markdown(f"<div>{co_btns}</div>", unsafe_allow_html=True)
             key = _embed_key()
             if key:
-                shown = words if len(words) <= 8 else []  # お店が多いときは、まとめの地図だけにする
-                tabs = st.tabs(["まとめて"] + shown)
-                with tabs[0]:
-                    _show_iframe(gmap_embed_url(key, all_q, base, gz))
-                for t, w in zip(tabs[1:], shown):
-                    with t:
-                        _show_iframe(gmap_embed_url(key, w, base, gz))
+                _show_iframe(gmap_embed_url(key, all_q, base, gz))
             if len(words) > 1:
-                with st.expander("お店ごとに探す"):
+                with st.expander("お店ごとに Google マップで探す"):
                     btns = "".join(
                         f"<a href='{e(gmap_search_url(w, '', base, gz))}' target='_blank' rel='noopener' "
                         f"style='display:inline-block;margin:3px 6px 3px 0;padding:5px 12px;border-radius:16px;"
