@@ -225,6 +225,7 @@ with c2:
         place = st.text_input("駅名・地名", placeholder="例：矢向、新宿、川崎市幸区",
                               label_visibility="collapsed")
     else:
+        place = ""
         st.caption("地図の上で、基準にしたい場所をクリックしてください。")
 with c3:
     radius = st.radio("半径", RADII, index=1, horizontal=True, format_func=lambda r: f"{r}km")
@@ -374,6 +375,9 @@ link_names = {c["会社"] for c in link_only}
 gmap_brands = [b for b in load_gmap_brands() if b["会社"] in link_names]
 
 
+CHUNK = 5  # 1つのまとめ検索に入れるお店の数(OR が多いと Google の結果が崩れやすい)
+
+
 def _show_iframe(src: str, height: int = 420) -> None:
     if hasattr(st, "iframe"):  # 新しい Streamlit
         st.iframe(src, height=height)
@@ -391,7 +395,7 @@ def _embed_key() -> str:
 if gmap_brands:
     st.markdown("**🗺️ 地図に載せていない会社の店を Google マップで探す**")
     cos = list(dict.fromkeys(b["会社"] for b in gmap_brands))
-    first_cos = [c for c in cos if any(b.get("最初から選ぶ") for b in gmap_brands if b["会社"] == c)]
+    first_cos = cos  # 最初から、地図に載せていない会社をすべて選んでおく(一気に探せるように)
     picked_cos = st.pills("会社", cos, default=first_cos, selection_mode="multi", key="gmap_cos") or []
     opts, default = [], []
     for c in picked_cos:
@@ -405,9 +409,12 @@ if gmap_brands:
         picked = st.pills("お店(ブランド)", opts, default=default, selection_mode="multi",
                           key="gmap_brands_" + "|".join(picked_cos)) or []
     extra = st.text_input("ほかのお店(任意)", key="gmap_extra",
-                          placeholder="例: ガスト, コメダ珈琲店(カンマ区切り)")
-    words = list(dict.fromkeys(list(picked) + [w.strip() for w in
-                                                 extra.replace("、", ",").split(",") if w.strip()]))
+                          placeholder="お店の名前。例: サイゼリヤ(いくつかならカンマで区切る)")
+    # 駅名・地名と同じ語は、お店の名前ではないので外す(例: 「矢向駅」を入れたとき)
+    _place = place.strip()
+    _skip = {x for x in (_place, _place.removesuffix("駅"), base_name, base_name.removesuffix("駅")) if x}
+    extras = [w.strip() for w in extra.replace("、", ",").split(",") if w.strip()]
+    words = list(dict.fromkeys(list(picked) + [w for w in extras if w not in _skip]))
     if not base:
         st.caption("駅名を入れるか地図をクリックすると、その近くの店を Google マップで探せます。")
     elif not words:
@@ -415,34 +422,46 @@ if gmap_brands:
     else:
         e = html.escape
         q_name = base_name if mode == "駅名・地名" else ""
+        chunks = [words[i:i + CHUNK] for i in range(0, len(words), CHUNK)]
         key = _embed_key()
         if key:
             shown = words[:8]
-            labels = [f"{w}" for w in shown]
-            if len(shown) > 1:
-                labels.append("まとめて(試し)")
-            tabs = st.tabs(labels)
-            for t, w in zip(tabs, shown):
+            groups = chunks if len(words) > 1 else []
+            g_labels = ["まとめて" if len(groups) == 1 else f"まとめて{i}" for i in range(1, len(groups) + 1)]
+            tabs = st.tabs(g_labels + shown)
+            for t, grp in zip(tabs, groups):
+                with t:
+                    q = " OR ".join(grp)
+                    _show_iframe(gmap_embed_url(key, f"{q_name} {q}" if q_name else q, base))
+                    st.caption(f"{'・'.join(grp)} を1つの検索語にまとめています。一部しか出ないときは、"
+                               "お店ごとのタブを見てください。")
+            for t, w in zip(tabs[len(groups):], shown):
                 with t:
                     q = f"{q_name} {w}" if q_name else w
                     _show_iframe(gmap_embed_url(key, q, base))
-            if len(shown) > 1:
-                with tabs[-1]:
-                    q = " OR ".join(shown)
-                    q = f"{q_name} {q}" if q_name else q
-                    _show_iframe(gmap_embed_url(key, q, base))
-                    st.caption("複数のお店を1つの検索語にまとめています。Google の検索のしかた次第で、"
-                               "一部のお店しか出ないことがあります。")
             if len(words) > 8:
                 st.caption("地図は最初の8つまでです。残りは下のボタンから開けます。")
-        btns = "".join(
-            f"<a href='{e(gmap_search_url(w, q_name, base))}' target='_blank' rel='noopener' "
-            f"style='display:inline-block;margin:4px 6px 4px 0;padding:8px 14px;border-radius:18px;"
-            f"border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;text-decoration:none;"
-            f"font-size:.95em'>{e(base_name if q_name else '近く')}の{e(w)}</a>" for w in words)
-        st.markdown(f"<div>{btns}</div>", unsafe_allow_html=True)
-        st.caption("ボタンを押すと Google マップが別のタブで開きます。"
-                   + ("駅名とお店の名前で検索します。" if q_name else "クリックした地点を中心に検索します。"))
+        where_txt = base_name if q_name else "近く"
+        bigs = []
+        for i, grp in enumerate(chunks, 1):
+            num = f" {i}/{len(chunks)}" if len(chunks) > 1 else ""
+            bigs.append(
+                f"<a href='{e(gmap_search_url(' OR '.join(grp), q_name, base))}' target='_blank' rel='noopener' "
+                f"style='display:block;margin:6px 0;padding:12px 16px;border-radius:12px;"
+                f"background:#4f46e5;color:#fff;text-decoration:none;font-weight:600;text-align:center'>"
+                f"🔎 まとめて探す{num}: {e(where_txt)}の {e('・'.join(grp))}</a>")
+        st.markdown("".join(bigs), unsafe_allow_html=True)
+        st.caption("Google マップが別のタブで開きます。"
+                   + ("駅名とお店の名前を OR でつないで検索します" if q_name else "クリックした地点を中心に検索します")
+                   + (f"(1つの検索に{CHUNK}店まで。多いと結果が崩れやすいため分けています)。" if len(chunks) > 1 else "。"))
+        if len(words) > 1:
+            with st.expander("お店ごとに探す"):
+                btns = "".join(
+                    f"<a href='{e(gmap_search_url(w, q_name, base))}' target='_blank' rel='noopener' "
+                    f"style='display:inline-block;margin:3px 6px 3px 0;padding:5px 12px;border-radius:16px;"
+                    f"border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;text-decoration:none;"
+                    f"font-size:.9em'>{e(where_txt)}の{e(w)}</a>" for w in words)
+                st.markdown(f"<div>{btns}</div>", unsafe_allow_html=True)
 
 if link_only:
     search_links = load_search_links()
