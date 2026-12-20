@@ -82,7 +82,7 @@ def load_search_links() -> dict[str, list[dict]]:
 
 
 def load_gmap_brands() -> list[dict]:
-    """[{会社, ブランド, 最初から選ぶ}]。Google マップ検索のリンクに使うブランド名。"""
+    """[{会社, ブランド, 最初から選ぶ, 会社を選んだら選ぶ}]。Google マップ検索に使うブランド名(店舗データではない)。"""
     return [r for r in read_csv(GMAP_BRANDS_CSV) if r.get("ブランド")]
 
 
@@ -94,6 +94,15 @@ def gmap_search_url(brand: str, place_name: str = "", here=None) -> str:
         return "https://www.google.com/maps/search/?api=1&query=" + quote(f"{place_name} {brand}")
     lat, lon = here
     return f"https://www.google.com/maps/search/{quote(brand)}/@{lat:.5f},{lon:.5f},15z"
+
+
+def gmap_embed_url(key: str, query: str, here=None, zoom: int = 15) -> str:
+    """Maps Embed API(search モード)の埋め込み URL。鍵は Streamlit Secrets から渡す。"""
+    from urllib.parse import urlencode
+    params = {"key": key, "q": query}
+    if here:
+        params.update(center=f"{here[0]:.5f},{here[1]:.5f}", zoom=str(zoom))
+    return "https://www.google.com/maps/embed/v1/search?" + urlencode(params)
 
 
 def is_public(company: dict) -> bool:
