@@ -153,3 +153,28 @@ MIT License(コード)。店舗情報の権利は各社にあります。
 - [Streamlit](https://streamlit.io/) / [streamlit-folium](https://github.com/randyzwitch/streamlit-folium) / [Folium](https://python-visualization.github.io/folium/)
 - [pdfplumber](https://github.com/jsvine/pdfplumber)
 - [国土地理院 住所検索](https://msearch.gsi.go.jp/) / [Nominatim / OpenStreetMap](https://nominatim.org/)
+
+### Google マップで近くの店を探す
+
+駅名を入れるか地図をクリックすると、地図の下で、地図に載せていない会社(松屋・吉野家・マクドナルド・イオン・ゼンショーなど)の店を Google マップで探せます。
+
+- まず会社を選び(最初は松屋・吉野家・マクドナルド)、次にお店のブランドを選びます。イオンなら「イオン・イオンスタイル・マックスバリュ・まいばすけっと」のように、会社を選ぶと主なブランドがまとめて選ばれます。「ほかのお店」に名前を入れれば、それも探せます。
+- 鍵が無いときは「横浜駅の松屋」のようなボタンが出て、押すと Google マップが別のタブで開きます。
+- 鍵を設定すると、ブランドごとの Google マップがアプリの中にタブで出ます。「まとめて(試し)」のタブは複数のお店を1つの検索語にまとめたもので、一部しか出ないことがあります。
+- ブランドの一覧は `data/gmap_brands.csv`(会社,ブランド,最初から選ぶ,会社を選んだら選ぶ)です。会社一覧にある「公開 不可」の会社のブランドだけが出ます。店舗のデータはリポジトリに入れていません。
+
+#### アプリの中に Google マップを出す鍵の作り方(Maps Embed API)
+
+1. [Google Cloud コンソール](https://console.cloud.google.com/) でプロジェクトを作り、「API とサービス」→「ライブラリ」で **Maps Embed API** を有効にする(請求先アカウントの登録を求められます)
+2. 「API とサービス」→「認証情報」→「認証情報を作成」→「API キー」で鍵を作る
+3. 作った鍵の設定で、次の2つの制限をかける
+   - **アプリケーションの制限:** 「ウェブサイト」を選び、`https://yuutai-map.streamlit.app/*` を足す
+   - **API の制限:** 「キーを制限」を選び、**Maps Embed API** だけにする
+4. Streamlit の Manage app → ⋮ → Settings → Secrets に、次を足して保存する
+
+```toml
+[google_maps]
+embed_key = ""   # 作った鍵
+```
+
+鍵は地図を表示するときにブラウザに渡るので、上の2つの制限は必ずかけてください。費用は [Maps Embed API の使用量と請求額](https://developers.google.com/maps/documentation/embed/usage-and-billing?hl=ja) で確かめてください。

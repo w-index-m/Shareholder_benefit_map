@@ -17,6 +17,8 @@ DATA_DIR = ROOT / "data"
 STORES_DIR = DATA_DIR / "stores"
 COMPANIES_CSV = DATA_DIR / "companies.csv"
 GEOCODE_CACHE_CSV = DATA_DIR / "geocode_cache.csv"
+# 地図に載せていない会社のブランド名(Google マップで「駅名 ブランド名」を探すリンクに使う)
+GMAP_BRANDS_CSV = DATA_DIR / "gmap_brands.csv"
 # 地図に載せていない会社の、公式の店舗検索を都道府県・場所で絞るリンクの決まり
 SEARCH_LINKS_CSV = DATA_DIR / "search_links.csv"
 # 自分用の CSV(.gitignore 済み)。公開できない会社の店舗はここに置くと手元でだけ出る。
@@ -77,6 +79,30 @@ def load_search_links() -> dict[str, list[dict]]:
     for r in read_csv(SEARCH_LINKS_CSV):
         out.setdefault(r["会社"], []).append(r)
     return out
+
+
+def load_gmap_brands() -> list[dict]:
+    """[{会社, ブランド, 最初から選ぶ, 会社を選んだら選ぶ}]。Google マップ検索に使うブランド名(店舗データではない)。"""
+    return [r for r in read_csv(GMAP_BRANDS_CSV) if r.get("ブランド")]
+
+
+def gmap_search_url(brand: str, place_name: str = "", here=None) -> str:
+    """Google マップで brand を探す URL(API キー不要)。
+    place_name(例: 横浜駅)があれば「横浜駅 松屋」で検索、無ければ here(緯度, 経度)を中心に検索する。"""
+    from urllib.parse import quote
+    if place_name:
+        return "https://www.google.com/maps/search/?api=1&query=" + quote(f"{place_name} {brand}")
+    lat, lon = here
+    return f"https://www.google.com/maps/search/{quote(brand)}/@{lat:.5f},{lon:.5f},15z"
+
+
+def gmap_embed_url(key: str, query: str, here=None, zoom: int = 15) -> str:
+    """Maps Embed API(search モード)の埋め込み URL。鍵は Streamlit Secrets から渡す。"""
+    from urllib.parse import urlencode
+    params = {"key": key, "q": query}
+    if here:
+        params.update(center=f"{here[0]:.5f},{here[1]:.5f}", zoom=str(zoom))
+    return "https://www.google.com/maps/embed/v1/search?" + urlencode(params)
 
 
 def is_public(company: dict) -> bool:
