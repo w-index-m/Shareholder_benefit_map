@@ -2,6 +2,562 @@
  "松屋": {
   "pages": [
    {
+    "url": "https://www.matsuyafoods.co.jp/",
+    "status": 200,
+    "final": "https://www.matsuyafoods.co.jp/",
+    "xfo": "",
+    "frame_ancestors": "frame-ancestors 'self' https://pkg.navitime.co.jp/",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "サイトポリシー",
+      "https://www.matsuyafoods-holdings.co.jp/sitepolicy/"
+     ],
+     [
+      "サイトポリシー",
+      "https://www.matsuyafoods-holdings.co.jp/sitepolicy/"
+     ],
+     [
+      "プライバシーポリシー",
+      "https://www.matsuyafoods-holdings.co.jp/privacy/"
+     ]
+    ]
+   },
+   {
+    "url": "https://pkg.navitime.co.jp/matsuyafoods/",
+    "status": 200,
+    "final": "https://pkg.navitime.co.jp/matsuyafoods/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   }
+  ],
+  "terms": [
+   {
+    "title": "サイトポリシー",
+    "url": "https://www.matsuyafoods-holdings.co.jp/sitepolicy/",
+    "status": 200,
+    "snippets": [
+     "信用を毀損する行為、またはその恐れのある行為。 10. その他、弊社が不適切と判断する行為。 3. リンクについて このウェブサイトに掲載される情報（資料、画像、音声、内容、商標、ロゴマーク等）は、各国の著作権法、各種条約及びその他の法律で保護さ"
+    ]
+   },
+   {
+    "title": "プライバシーポリシー",
+    "url": "https://www.matsuyafoods-holdings.co.jp/privacy/",
+    "status": 200,
+    "snippets": []
+   }
+  ]
+ },
+ "吉野家": {
+  "pages": [
+   {
+    "url": "https://www.yoshinoya.com/",
+    "status": 200,
+    "final": "https://www.yoshinoya.com/",
+    "xfo": "SAMEORIGIN",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "規約関連",
+      "https://www.yoshinoya.com/policy/"
+     ]
+    ]
+   },
+   {
+    "url": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/",
+    "status": 200,
+    "final": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   }
+  ],
+  "terms": [
+   {
+    "title": "規約関連",
+    "url": "https://www.yoshinoya.com/policy/",
+    "status": 200,
+    "snippets": []
+   }
+  ]
+ },
+ "ドトール": {
+  "pages": [
+   {
+    "url": "https://www.doutor.co.jp/",
+    "status": 200,
+    "final": "https://www.doutor.co.jp/",
+    "xfo": "SAMEORIGIN",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "ご利用にあたって",
+      "https://www.doutor.co.jp/terms/"
+     ],
+     [
+      "プライバシーポリシー",
+      "https://www.doutor.co.jp/privacy/"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "ご利用にあたって",
+    "url": "https://www.doutor.co.jp/terms/",
+    "status": 200,
+    "snippets": [
+     "ージのご利用にあたっては以下の条件をお読みいただき、 ご同意の上ご利用ください。 1. 当サイトへのリンク 当サイトへのリンクは個人、団体を問わず自由です。また、リンクに際して当社への連絡は不要です。但し、以下に該当するWebサイトからのリンクは",
+     "ダルトコンテンツを含むもの 公序良俗に反する内容を含むもの その他当社が不適当と判断するもの 2. リンク用アイコン リンク用アイコンは以下のものを使用してください。 なお、リンクは必ず各ブランドのトップページにお願いします。 株式会社ドトールコ",
+     "作権および商標権の保護対象であり、当社に無断で使用または複製もしくは転載することを禁止します。（上記リンク用アイコンを当サイトへのリンク目的で使用する場合を除く） 4. 免責事項 当社は、当社以外のリンク先については関与していないため、リンク先の"
+    ]
+   },
+   {
+    "title": "プライバシーポリシー",
+    "url": "https://www.doutor.co.jp/privacy/",
+    "status": 200,
+    "snippets": []
+   }
+  ]
+ },
+ "アークランズ": {
+  "pages": [
+   {
+    "url": "https://www.arclands.co.jp/",
+    "status": 200,
+    "final": "https://www.arclands.co.jp/ja/index.html",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "プライバシーポリシー",
+      "https://www.arclands.co.jp/ja/privacy.html"
+     ],
+     [
+      "ご利用規約",
+      "https://www.arclands.co.jp/ja/terms.html"
+     ],
+     [
+      "IRポリシー",
+      "https://www.arclands.co.jp/ja/ir/policy.html"
+     ],
+     [
+      "免責事項",
+      "https://www.arclands.co.jp/ja/ir/disclaimer.html"
+     ],
+     [
+      "IRポリシー",
+      "https://www.arclands.co.jp/ja/ir/policy.html"
+     ],
+     [
+      "免責事項",
+      "https://www.arclands.co.jp/ja/ir/disclaimer.html"
+     ]
+    ]
+   },
+   {
+    "url": "https://www.arclandservice.co.jp/",
+    "status": 200,
+    "final": "https://www.arclandservice.co.jp/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "プライバシーポリシー",
+      "https://www.arclandservice.co.jp/privacy-policy/"
+     ],
+     [
+      "2024.10.14 ソーシャルメディアポリシー",
+      "https://www.arclandservice.co.jp/notice/policy_social_media/"
+     ],
+     [
+      "プライバシーポリシー",
+      "https://www.arclandservice.co.jp/privacy-policy/"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "プライバシーポリシー",
+    "url": "https://www.arclands.co.jp/ja/privacy.html",
+    "status": 200,
+    "snippets": [
+     "金はお客様のご負担となりますのでご了承ください。 1）個人情報 開示請求書 （930KB） ※上記、リンク先をクリックし、個人情報 開示請求書をプリントアウトして、必要事項を記載してください。 2）本人又は代理人であることの確認書類 ※確認書類は",
+     "。 1）個人情報の訂正・追加・削除、利用停止・消去、第三者提供の停止請求書 （946KB） ※上記、リンク先をクリックし、個人情報の訂正・追加・削除、利用停止・消去、第三者提供の停止請求書をプリントアウトして、必要事項を記載してください。 2）本",
+     "スワードのご利用を停止することがありますので予めご了承ください。 (2)当社は、当社のウェブサイトにリンクされている他のウェブサイトにおけるお客様ご本人の個人情報の保護、取扱い等については、一切責任を負うものではありません。 ８. 関係法令の遵守"
+    ]
+   },
+   {
+    "title": "ご利用規約",
+    "url": "https://www.arclands.co.jp/ja/terms.html",
+    "status": 200,
+    "snippets": [
+     "する場合があります。なおアークランズは、この中断により生じた損害については、一切責任を負いません。 リンクについて 当サイトから、または当サイトにリンクを張っている当社以外の第三者が運営するWebサイト（以下「リンクサイト」といいます）の内容は、",
+     "サイト（以下「リンクサイト」といいます）の内容は、当社が管理するものではありません。お客様がこれらのリンクサイトをご利用される際は、それぞれのリンクサイトの利用規約等に従ってください。なお、当社は、リンクサイトの内容について、またこれらの利用によ"
+    ]
+   },
+   {
+    "title": "IRポリシー",
+    "url": "https://www.arclands.co.jp/ja/ir/policy.html",
+    "status": 200,
+    "snippets": []
+   },
+   {
+    "title": "免責事項",
+    "url": "https://www.arclands.co.jp/ja/ir/disclaimer.html",
+    "status": 200,
+    "snippets": []
+   }
+  ]
+ },
+ "ウエルシア": {
+  "pages": [
+   {
+    "url": "https://www.welcia.co.jp/",
+    "status": 200,
+    "final": "https://www.welcia.co.jp/ja/index.html",
+    "xfo": "SAMEORIGIN",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "免責事項",
+      "https://www.welcia.co.jp/ja/ir/disclaimer.html"
+     ],
+     [
+      "プライバシーポリシー",
+      "https://www.welcia.co.jp/ja/privacy_policy.html"
+     ],
+     [
+      "ウエルシアメンバー規約",
+      "https://www.welcia.co.jp/ja/terms.html"
+     ],
+     [
+      "ウエルシアグループアプリ利用規約改定のお知らせ",
+      "https://www.welcia.co.jp/ja/news/NewsRelease_20261029/main/0/link/NewsRelease261029.pdf"
+     ],
+     [
+      "免責事項",
+      "https://www.welcia.co.jp/ja/ir/disclaimer.html"
+     ],
+     [
+      "プライバシーポリシー",
+      "https://www.welcia.co.jp/ja/privacy_policy.html"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "免責事項",
+    "url": "https://www.welcia.co.jp/ja/ir/disclaimer.html",
+    "status": 200,
+    "snippets": []
+   },
+   {
+    "title": "プライバシーポリシー",
+    "url": "https://www.welcia.co.jp/ja/privacy_policy.html",
+    "status": 200,
+    "snippets": []
+   },
+   {
+    "title": "ウエルシアメンバー規約",
+    "url": "https://www.welcia.co.jp/ja/terms.html",
+    "status": 200,
+    "snippets": [
+     "たは当社関連会社となった会社等を含み、本規約中で「グループ会社」といいます。グループ会社の範囲は下記リンクをご参照ください。）が、当社と共同して利用することに予め承諾するものとします。 ウエルシアホールディングス株式会社ホームページ： https",
+     "上で、サイト訪問者の皆様の興味・嗜好にあった広告を配信する行動ターゲティング広告を行うにあたり、下記リンク先に記載の第三者が提供する行動ターゲティングサービスを一部利用しております。 https://m.e-welcia.com/drug/wel"
+    ]
+   },
+   {
+    "title": "ウエルシアグループアプリ利用規約改定のお知らせ",
+    "url": "https://www.welcia.co.jp/ja/news/NewsRelease_20261029/main/0/link/NewsRelease261029.pdf",
+    "status": 200,
+    "snippets": []
+   }
+  ]
+ },
+ "イオン": {
+  "pages": [
+   {
+    "url": "https://www.aeon.com/",
+    "status": 200,
+    "final": "https://www.aeon.com/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "2022.04.26 NEW 本サイト「AEON.com」の",
+      "https://www.aeon.com/news/20220426"
+     ],
+     [
+      "2022.04.26 本サイト「AEON.com」の運営会社",
+      "https://www.aeon.com/news/20220426"
+     ]
+    ]
+   },
+   {
+    "url": "https://www.aeon.info/",
+    "status": 200,
+    "final": "https://www.aeon.info/",
+    "xfo": "SAMEORIGIN",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "ディスクロージャー・ポリシー",
+      "https://www.aeon.info/ir/policy/disclosure/"
+     ],
+     [
+      "免責事項",
+      "https://www.aeon.info/ir/disclaimer/"
+     ],
+     [
+      "プライバシーポリシー",
+      "https://www.aeon.info/privacy/"
+     ],
+     [
+      "セキュリティーポリシー",
+      "https://www.aeon.info/security/"
+     ],
+     [
+      "ご利用規約",
+      "https://www.aeon.info/terms/"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "2022.04.26 NEW 本サイト「AEON.com」の",
+    "url": "https://www.aeon.com/news/20220426",
+    "status": 200,
+    "snippets": []
+   },
+   {
+    "title": "ディスクロージャー・ポリシー",
+    "url": "https://www.aeon.info/ir/policy/disclosure/",
+    "status": 200,
+    "snippets": []
+   },
+   {
+    "title": "免責事項",
+    "url": "https://www.aeon.info/ir/disclaimer/",
+    "status": 200,
+    "snippets": []
+   },
+   {
+    "title": "プライバシーポリシー",
+    "url": "https://www.aeon.info/privacy/",
+    "status": 200,
+    "snippets": []
+   }
+  ]
+ },
+ "マクドナルド": {
+  "pages": [
+   {
+    "url": "https://www.mcdonalds.co.jp/",
+    "status": 200,
+    "final": "https://www.mcdonalds.co.jp/",
+    "xfo": "SAMEORIGIN",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "利用規約",
+      "https://www.mcdonalds.co.jp/policy/"
+     ],
+     [
+      "利用規約",
+      "https://www.mcdonalds.co.jp/policy/"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "利用規約",
+    "url": "https://www.mcdonalds.co.jp/policy/",
+    "status": 200,
+    "snippets": [
+     "プリ利用規約 | マクドナルド公式 ホーム メニュー おすすめ バーガー セット サイドメニュー ドリンク ハッピーセット 朝マック 夜マック スイーツ マックカフェ キャンペーン ファミリー サステナビリティ お店・サービス モバイルオーダー ",
+     "、知的財産権その他の権利を侵害する投稿 その他、当社グループが不適切と判断した投稿 他のサービスへのリンクの扱いについて 当サービスにおいて、第三者が提供しているサービス(アカウント連携サービスも含みます)等へリンクを提供している場合があります。",
+     "または関連して生じた一切の損害(直接・間接を問いません)を賠償する責任を負いません。 当サービスへのリンクについて 当サービスのトップページへのリンクは、個人、団体または、営利、非営利を問わず連絡の必要はございません。ただし以下の項目に該当する場",
+     "合 その他、当社グループが不適当と判断した場合 当サービスの“トップページ以外のコンテンツページ”にリンクを希望される場合、または出版物などに当サービスのURLを掲載する場合は当社グループまで事前にご連絡ください。ただし、ウェブサイト上の文書、プ",
+     "さい。ただし、ウェブサイト上の文書、プログラム、音声、写真、画像、映像、文字などのソフトウェアに直接リンクする行為、またはウェブサイトの一部または全部を引用する行為は禁止させていただいておりますので、あらかじめご了承ください。なお、個別のページへ",
+     "じめご了承ください。なお、個別のページへのリンクは、サイト構造やサーバ構成の変更にともなって予告無くリンク先が無くなる可能性があります。あらかじめご了承ください。 5.モバイルオーダーサービス、デリバリーサービス及びMyマクドナルド リワードの利",
+     "ます。 2025年9月24日 改定 ホーム メニュー おすすめ バーガー セット サイドメニュー ドリンク ハッピーセット® 朝マック® 夜マック® スイーツ マックカフェ®︎ キャンペーン 商品 ファミリーサービス インフォメーション ファミリ"
+    ]
+   }
+  ]
+ },
+ "コロワイド": {
+  "pages": [
+   {
+    "url": "https://www.colowide.co.jp/",
+    "status": 200,
+    "final": "https://www.colowide.co.jp/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "このサイトについて",
+      "https://www.colowide.co.jp/terms-and-policy"
+     ],
+     [
+      "ソーシャルメディアポリシー",
+      "https://www.colowide.co.jp/privacy_social"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "このサイトについて",
+    "url": "https://www.colowide.co.jp/terms-and-policy",
+    "status": 200,
+    "snippets": [
+     "お願いいたします。 当サイトには当社のグループ会社およびそのグループ会社が運営する他のウェブサイトもリンクされております。それらのサイトを利用される際にはその中に掲げられているご利用規約にもご同意いただく必要がありますのでご承知ください。 ご利用",
+     "重し、お客様のプライバシー保護に努めております。 詳しくは「 個人情報保護方針 」をご覧ください。 リンクについて 当サイトは、リンクフリーです。どのページに直接リンクしていただいても結構です。 ただし、以下の点をご了解ください。 当サイトへのリ",
+     "解ください。 当サイトへのリンクであることを明記してください。 当サイトの内容の全部または一部が、 リンク元サイトの一部である 有料制または会員制であるといった誤解を与えるような表記はお断りいたします。 ページ内のコンテンツそのもの（画像ファイル",
+     "ス（URL）は、予告なしに変更または削除する場合がございます。 なお、以下の点に該当するサイトからのリンクはお断りしております。 当社を誹謗中傷する内容・当社の営業を妨害する、または恐れのあるサイト。 公序良俗に反する、もしくは法律を遵守していな",
+     "していないコンテンツを提供する、または恐れのあるサイト。 その他当社が問題があると判断するサイト。 リンクサイトについて 当サイトから、または当サイトにリンクを張っている当サイト以外のウェブサイト（以下「リンクサイト」といいます）は、それぞれのリ",
+     "サイト」といいます）は、それぞれのリンクサイトの運営者の責任において管理されており、お客様がこれらのリンクサイトをご利用される際は、それぞれのリンクサイトのご利用規約等に従ってください。なお、当社はリンクサイトの内容について、またこれらの利用によ"
+    ]
+   },
+   {
+    "title": "ソーシャルメディアポリシー",
+    "url": "https://www.colowide.co.jp/privacy_social",
+    "status": 200,
+    "snippets": []
+   }
+  ]
+ },
+ "ツルハ": {
+  "pages": [
+   {
+    "url": "https://www.tsuruha.co.jp/",
+    "status": 200,
+    "final": "https://www.tsuruha.co.jp/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "利用規約",
+      "https://www.tsuruha.co.jp/page/rule/"
+     ],
+     [
+      "ソーシャルメディアポリシー",
+      "https://www.tsuruha-hd.com/snspolicy/"
+     ]
+    ]
+   },
+   {
+    "url": "https://www.tsuruha-hd.com/",
+    "status": 200,
+    "final": "https://www.tsuruha-hd.co.jp/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": [
+     [
+      "IRポリシー・免責",
+      "https://www.tsuruha-hd.co.jp/ir/policy/"
+     ],
+     [
+      "プライバシーポリシー",
+      "https://www.tsuruha-hd.co.jp/pages/privacy/"
+     ],
+     [
+      "サイトポリシー",
+      "https://www.tsuruha-hd.co.jp/pages/sitepolicy/"
+     ],
+     [
+      "ソーシャルメディアポリシー",
+      "https://www.tsuruha-hd.co.jp/pages/snspolicy/"
+     ]
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "title": "利用規約",
+    "url": "https://www.tsuruha.co.jp/page/rule/",
+    "status": 200,
+    "snippets": [
+     "ドウェアおよびソフトウェア上に生じた事故、データの毀損・滅失等の損害について一切責任を負いません。 リンクについて 営利、非営利、イントラネットを問わず、当ウェブサイトへのリンクは自由です。 ただし、公序良俗に反するサイトなど、当社の信用、品位を",
+     "の信用、品位を損なうサイトからのリンクはお断りします。 また事前事後にかかわらず、その他の理由によりリンクをお断りする場合もあります。 推奨ブラウザ 本サイトではPC・スマートフォンとも最新のOS・ブラウザのご利用をお勧めしております。 それ以外"
+    ]
+   },
+   {
+    "title": "ソーシャルメディアポリシー",
+    "url": "https://www.tsuruha-hd.com/snspolicy/",
+    "status": 200,
+    "snippets": [
+     "下記に該当する投稿及び該当するおそれのある投稿と当社が判断した場合は、お客様のコメントや写真、動画、リンクその他のコンテンツであっても投稿削除、アカウントのブロック、または利用制限等を行う場合があります。また、各サービス上の仕様変更や修正ができな"
+    ]
+   },
+   {
+    "title": "IRポリシー・免責",
+    "url": "https://www.tsuruha-hd.co.jp/ir/policy/",
+    "status": 200,
+    "snippets": []
+   },
+   {
+    "title": "プライバシーポリシー",
+    "url": "https://www.tsuruha-hd.co.jp/pages/privacy/",
+    "status": 200,
+    "snippets": [
+     "信を使用し、会員のみなさまの個人情報を外部の第三者が通信傍受できないよう対策を行っています。 ３. リンク先に関する免責 当社ウェブサイトでは、お客様のプライバシーを保護するための最大限の努力をすることを約束いたします。ただし、当社のウェブサイト",
+     "度及び当該提供先が講ずる個人情報の保護のための措置その他お客様ご本人にとって参考となるべき情報は以下リンク先をご覧ください。 https://www.tsuruha-hd.co.jp/pages/userdata/ その他 １.管轄裁判所について"
+    ]
+   }
+  ]
+ },
+ "モスバーガー": {
+  "pages": [
+   {
+    "url": "https://www.mos.jp/",
+    "status": 200,
+    "final": "https://www.mos.jp/",
+    "xfo": "",
+    "frame_ancestors": "",
+    "meta_frame_ancestors": "",
+    "bust_js": [],
+    "terms_links": []
+   }
+  ],
+  "terms": []
+ },
+ "NAVITIME(店舗検索の運営)": {
+  "pages": [
+   {
     "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=13&search=address",
     "status": 200,
     "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list?address=13&search=address",
@@ -10,278 +566,12 @@
     "meta_frame_ancestors": "",
     "bust_js": [],
     "terms_links": []
-   },
-   {
-    "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "status": 200,
-    "final": "https://pkg.navitime.co.jp/matsuyafoods/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [
-     "parent.location",
-     "top.location"
-    ],
-    "terms_links": []
    }
   ],
   "terms": []
  },
- "吉野家": {
-  "pages": [
-   {
-    "url": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list?address=13&search=address",
-    "status": 200,
-    "final": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list?address=13&search=address",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [],
-    "terms_links": []
-   },
-   {
-    "url": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "status": 200,
-    "final": "https://stores.yoshinoya-holdings.com/yoshinoya-holdings/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [
-     "parent.location",
-     "top.location"
-    ],
-    "terms_links": []
-   }
-  ],
-  "terms": []
- },
- "ドトール": {
-  "pages": [
-   {
-    "url": "https://shop.doutor.co.jp/doutor/spot/list?address=13&search=address",
-    "status": 200,
-    "final": "https://shop.doutor.co.jp/doutor/spot/list?address=13&search=address",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [
-     "parent.location",
-     "top.location"
-    ],
-    "terms_links": []
-   },
-   {
-    "url": "https://shop.doutor.co.jp/doutor/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "status": 200,
-    "final": "https://shop.doutor.co.jp/doutor/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [
-     "parent.location",
-     "top.location"
-    ],
-    "terms_links": []
-   }
-  ],
-  "terms": []
- },
- "アークランズ": {
-  "pages": [
-   {
-    "url": "https://shop.arclandservice.co.jp/ae-shop/spot/list?address=13&search=address",
-    "status": 200,
-    "final": "https://shop.arclandservice.co.jp/ae-shop/spot/list?address=13&search=address",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [
-     "parent.location",
-     "top.location"
-    ],
-    "terms_links": []
-   },
-   {
-    "url": "https://shop.arclandservice.co.jp/ae-shop/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "status": 200,
-    "final": "https://shop.arclandservice.co.jp/ae-shop/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [
-     "parent.location",
-     "top.location"
-    ],
-    "terms_links": []
-   }
-  ],
-  "terms": []
- },
- "ウエルシア": {
-  "pages": [
-   {
-    "url": "https://store.welcia.co.jp/welcia/spot/list?address=13&search=address",
-    "status": 200,
-    "final": "https://store.welcia.co.jp/welcia/spot/list?address=13&search=address",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [],
-    "terms_links": []
-   },
-   {
-    "url": "https://store.welcia.co.jp/welcia/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "status": 200,
-    "final": "https://store.welcia.co.jp/welcia/spot/list/map?search=around&lat=35.6896&lon=139.7006",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [
-     "parent.location",
-     "top.location"
-    ],
-    "terms_links": []
-   }
-  ],
-  "terms": []
- },
- "イオン": {
-  "pages": [
-   {
-    "url": "https://www.aeon.com/store/list/?lat=35.6896&lng=139.7006",
-    "status": 200,
-    "final": "https://www.aeon.com/store/list/?lat=35.6896&lng=139.7006",
-    "xfo": "SAMEORIGIN",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [],
-    "terms_links": []
-   }
-  ],
-  "terms": []
- },
- "ミスタードーナツ": {
-  "pages": [
-   {
-    "url": "https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=13",
-    "status": 200,
-    "final": "https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=13",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [],
-    "terms_links": [
-     [
-      "このサイトについて",
-      "https://www.misterdonut.jp/information/guide/index.html"
-     ]
-    ]
-   }
-  ],
-  "terms": [
-   {
-    "title": "このサイトについて",
-    "url": "https://www.misterdonut.jp/information/guide/index.html",
-    "status": 200,
-    "snippets": [
-     "アルバイト募集 よくあるご質問 お問い合わせ メニュー おすすめ ドーナツ・パイ・マフィン 飲茶 ドリンク・スープ メニュー・セット ミスドゴハン からだににじゅうまる 栄養成分・アレルギー情報 グッズ情報 Menu（EN/中文） ポン・デ・ライ",
-     "だわり サイト内検索 ショップを探す 閉じる 商品情報 おすすめ ドーナツ・パイ・マフィン 飲茶 ドリンク・スープ メニュー・セット ミスドゴハン からだににじゅうまる 栄養成分・アレルギー情報 グッズ情報 Menu（EN/中文） エンジョイmi",
-     "発生するいかなる損害に対しても責任を負うものではありません。 免責 本サイトから、もしくは本サイトにリンクされている第三者のサイトの内容は、それぞれ、個々で管理されるべきものであり、それらを利用した際に生じたいかなる損害などに対して、弊社は一切の",
-     "について 本サイトに掲載の商品・サービスの表示価格（料金）は消費税を含む総額表示となっております。 リンクについて 本サイトへのリンクは原則として自由で、事前連絡も不要です。ただし、リンクを希望されるウェブサイトの内容やリンク方法によっては、リン",
-     "をお願いする場合もあります。以下の事項をご確認のうえ、お守りくださいますようお願いいたします。 1．リンクする場合のURLはトップページ(https://www.misterdonut.jp/)としてください。 2．必ず新しいウィンドウを開く形で",
-     "ドウを開く形で設定してください。（フレーム内での展開はお断りします。） 次のようなウェブサイトからのリンクはお断りいたします。 ・ミスタードーナツや、その商品、サービスを誹謗中傷したり、信用を毀損する内容を含んだサイト ・弊社、または第三者の財産",
-     "OP お知らせ よくあるご質問 お問い合わせ 商品情報 おすすめ ドーナツ・パイ・マフィン 飲茶 ドリンク・スープ メニュー・セット ミスドゴハン からだににじゅうまる 栄養成分・アレルギー情報 グッズ情報 Menu（EN/中文） エンジョイmi"
-    ]
-   }
-  ]
- },
- "マクドナルド": {
-  "pages": [
-   {
-    "url": "https://map.mcdonalds.co.jp/",
-    "error": "<HTTPError 403: 'Forbidden'>"
-   }
-  ],
-  "terms": []
- },
- "ゼンショー": {
-  "pages": [
-   {
-    "url": "https://maps.zensho.co.jp/jp/index_map.html",
-    "status": 200,
-    "final": "https://maps.zensho.co.jp/jp/index_map.html",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [],
-    "terms_links": [
-     [
-      "このサイトについて",
-      "https://www.zensho.co.jp/jp/terms/"
-     ],
-     [
-      "このサイトについて",
-      "https://www.zensho.co.jp/jp/terms/"
-     ]
-    ]
-   }
-  ],
-  "terms": [
-   {
-    "title": "このサイトについて",
-    "url": "https://www.zensho.co.jp/jp/terms/",
-    "status": 200,
-    "snippets": [
-     "の責任において行われるものとします。 当サイト上に掲載する文書・写真・イラスト・動画・ソフトウェア・リンクその他各種情報等については、慎重に作成、管理いたしておりますが、当社が全ての情報の正確性及び完全性を保証するものではございませんので、あらか",
-     "当社が取得した個人情報は、別途記載の「個人情報保護方針」に従って取り扱われます。 個人情報保護方針 リンクについて 他企業・他団体のサイトへのリンクは、当サイトを閲覧される皆様への円滑な情報提供を図るために設置しております。また、当社はリンク先の",
-     "サイトについて、皆様の便宜を損なわぬよう、慎重な判断に基づき選定を行っております。ただし、設置されたリンク先のサイトにつきましては、当社の管理外であり、そこで発生したお客様の問題について、当社は一切の責任を負いかねます。 リンク先のサイトは、あく"
-    ]
-   }
-  ]
- },
- "コロワイド": {
-  "pages": [
-   {
-    "url": "https://www.colowide.co.jp/gs/",
-    "status": 200,
-    "final": "https://www.colowide.co.jp/gs/",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [],
-    "terms_links": []
-   }
-  ],
-  "terms": []
- },
- "ツルハ": {
-  "pages": [
-   {
-    "url": "https://shop.tsuruha-g.com/",
-    "status": 200,
-    "final": "https://shop.tsuruha-g.com/",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [],
-    "terms_links": []
-   }
-  ],
-  "terms": []
- },
- "モスバーガー": {
-  "pages": [
-   {
-    "url": "https://www.mos.jp/shop/",
-    "status": 200,
-    "final": "https://www.mos.jp/shop/",
-    "xfo": "",
-    "frame_ancestors": "",
-    "meta_frame_ancestors": "",
-    "bust_js": [],
-    "terms_links": []
-   }
-  ],
-  "terms": []
- }
+ "_bust_context": [
+  "get === '_blank') {\n                window.open(detailUrl, '_blank');\n\n            } else if (w_7_detailmap_1_1_destinationTarget === '_top') {\n                top.location.href = detailUrl;\n\n            } else if (w_7_detailmap_1_1_destinationTarget === '_parent') {\n                parent.l",
+  "arget === '_top') {\n                top.location.href = detailUrl;\n\n            } else if (w_7_detailmap_1_1_destinationTarget === '_parent') {\n                parent.location.href = detailUrl;\n\n            } else {\n                location.href = detailUrl;\n            }\n        });\n\n        $"
+ ]
 }
