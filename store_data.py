@@ -17,6 +17,8 @@ DATA_DIR = ROOT / "data"
 STORES_DIR = DATA_DIR / "stores"
 COMPANIES_CSV = DATA_DIR / "companies.csv"
 GEOCODE_CACHE_CSV = DATA_DIR / "geocode_cache.csv"
+# 地図に載せていない会社の、公式の店舗検索を都道府県・場所で絞るリンクの決まり
+SEARCH_LINKS_CSV = DATA_DIR / "search_links.csv"
 # 自分用の CSV(.gitignore 済み)。公開できない会社の店舗はここに置くと手元でだけ出る。
 PRIVATE_DIR = DATA_DIR / "private"
 
@@ -62,6 +64,19 @@ def write_csv(path: Path, rows: list[dict], columns: list[str]) -> None:
 
 def load_companies() -> list[dict]:
     return read_csv(COMPANIES_CSV)
+
+
+def pref_code(pref: str) -> str:
+    """都道府県名 → JIS の2桁(東京都 → "13")。PREFS は JIS の順。"""
+    return f"{PREFS.index(pref) + 1:02d}" if pref in PREFS else ""
+
+
+def load_search_links() -> dict[str, list[dict]]:
+    """会社 → [{ラベル, 都道府県URL, 近くURL, 全体URL}]。書いていない会社は店舗一覧URLだけを使う。"""
+    out: dict[str, list[dict]] = {}
+    for r in read_csv(SEARCH_LINKS_CSV):
+        out.setdefault(r["会社"], []).append(r)
+    return out
 
 
 def is_public(company: dict) -> bool:
