@@ -26,7 +26,7 @@ from streamlit_folium import st_folium
 
 from area_coords import AREA_COORDS, get_station_info, haversine, pick_osm_station
 from store_data import (STORE_COLUMNS, PrivateDataError, fetch_private_stores, is_public,
-                        OverpassError, load_all_stores, load_companies, load_gmap_brands, load_search_links,
+                        OverpassError, load_all_stores, load_companies, load_company_groups, load_gmap_brands, load_search_links,
                         osm_stores,
                         gmap_embed_url, gmap_search_url, pref_code)
 
@@ -556,11 +556,24 @@ if gmap_brands:
             where_txt = base_name if mode == "駅名・地名" else "クリックした地点"
             # Google マップは「OR」を扱えず、「か」でつなぐと出るが、試すと4語までが確実だった
             # (20語つなぐと最初の2語しか出なかった)。なので4語ずつのボタンに分ける
-            g_words = words if narrowed else [main_of[c] for c in picked_cos if c in main_of]
-            groups = [g_words[i:i + GMAP_GROUP] for i in range(0, len(g_words), GMAP_GROUP)]
+            def _chunks(ws):
+                return [ws[i:i + GMAP_GROUP] for i in range(0, len(ws), GMAP_GROUP)]
+            if narrowed:
+                groups = [("", g) for g in _chunks(words)]
+            else:
+                # 同じくくり(data/company_groups.csv、例: 持ち帰り・中食)の会社は同じボタンにまとめる
+                cat_of = load_company_groups()
+                by_cat: dict[str, list[str]] = {}
+                rest = []
+                for c in picked_cos:
+                    if c in main_of:
+                        (by_cat.setdefault(cat_of[c], []) if c in cat_of else rest).append(main_of[c])
+                groups = [(k, g) for k, ws in by_cat.items() for g in _chunks(ws)] + [("", g) for g in _chunks(rest)]
+            g_words = [w for _, g in groups for w in g]
             bigs = []
-            for i, grp in enumerate(groups, 1):
+            for i, (cat, grp) in enumerate(groups, 1):
                 num = f" {i}/{len(groups)}" if len(groups) > 1 else ""
+                num += f"({cat})" if cat else ""
                 bigs.append(
                     f"<a href='{e(gmap_search_url('か'.join(grp), '', base, gz))}' target='_blank' rel='noopener' "
                     f"style='display:block;margin:6px 0;padding:12px 16px;border-radius:12px;"
