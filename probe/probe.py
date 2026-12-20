@@ -52,11 +52,15 @@ OTHER = {
            "https://yossix-shop.com/?lat={lat}&lng={lon}"],
 }
 urls = []
-for k, b in NAV.items():
-    urls += [(k, "", b + "/")] + [(k, p, b + p) for p in nav_paths]
-for k, us in OTHER.items():
-    base = us[0].split("?")[0]
-    urls += [(k, "", base)] + [(k, u, u) for u in us]
+YLAT, YLON = 35.4658, 139.6223  # 横浜駅
+for k, b in {"松屋": "https://pkg.navitime.co.jp/matsuyafoods", "ドトール": "https://shop.doutor.co.jp/doutor"}.items():
+    for q in ["/spot/list?address=14&search=address", "/spot/list?address=14103&search=address",
+              "/spot/list?address=14100&search=address", "/spot/list?address=14130&search=address"]:
+        urls.append((k, q, b + q))
+    urls.append((k, "map", b + "/spot/list/map?search=around&lat=%s&lon=%s" % (YLAT, YLON)))
+urls += [("ミスド", "", "https://md.mapion.co.jp/b/misterdonut/attr/?t=attr_con&kencode=14"),
+         ("イオン", "", "https://www.aeon.com/store/list/?lat=%s&lng=%s" % (YLAT, YLON)),
+         ("モス", "", "https://www.mos.jp/shop/search/?pref=14")]
 out = []
 for k, tmpl, u in urls:
     url = u.format(lat=LAT, lon=LON)
@@ -72,7 +76,7 @@ for k, tmpl, u in urls:
         rec.update(status=0, err=type(e).__name__); body = ""
     t = re.search(r"<title>(.*?)</title>", body, re.S)
     rec.update(len=len(body), title=(t.group(1).strip()[:80] if t else ""),
-               **{w: body.count(w) for w in ["東京都", "神奈川県", "北海道", "新宿", "横浜", "大阪", "福岡"]})
+               **{w: body.count(w) for w in ["東京都", "神奈川県", "北海道", "新宿", "横浜", "西区", "川崎", "35.4658", "139.6223", "大阪"]})
     out.append(rec); print(json.dumps(rec, ensure_ascii=False))
     time.sleep(1.5)
 json.dump(out, open("probe.json", "w"), ensure_ascii=False, indent=1)
