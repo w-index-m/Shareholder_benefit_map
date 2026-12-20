@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import hmac
+import json
 import html
 import math
 import urllib.parse
@@ -20,7 +21,7 @@ import folium
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
-from folium.plugins import MarkerCluster
+from folium.plugins import FastMarkerCluster, MarkerCluster
 from streamlit_folium import st_folium
 
 from area_coords import AREA_COORDS, get_station_coord, haversine
@@ -300,16 +301,49 @@ if base:
                   fill=True, fill_opacity=0.06).add_to(m)
     folium.Marker(base, tooltip="基準の場所", icon=folium.Icon(color="black", icon="star")).add_to(m)
 
-cluster = MarkerCluster(options={"disableClusteringAtZoom": 13, "maxClusterRadius": 45}).add_to(m)
-for r in shown:
-    folium.Marker(
-        (r["lat"], r["lon"]),
-        tooltip=r["店舗名"],
-        popup=folium.Popup(popup_html(r), max_width=300),
-        icon=folium.Icon(color=color_of[r["会社"]],
-                         icon="cutlery" if not r["approx"] else "question-sign",
-                         prefix="glyphicon"),
-    ).add_to(cluster)
+# ピンが多いとき(駅を選ぶ前の全店など)は、1本ずつ folium のピンを作ると数十秒かかるので、
+# 店の情報だけを軽い配列で渡し、ブラウザの側でピンと吹き出しを作る(FastMarkerCluster)
+MANY = 300
+if len(shown) > MANY:
+    cos_idx = {c: i for i, c in enumerate(dict.fromkeys(r["会社"] for r in shown))}
+    co_list = [[c, HEX[color_of[c]]] for c in cos_idx]
+
+    def _row(r):
+        return [round(r["lat"], 5), round(r["lon"], 5), r["店舗名"], cos_idx[r["会社"]],
+                f"{r.get('都道府県', '')}{r['住所']}", r.get("電話番号", "")]
+    FastMarkerCluster(
+        data=[_row(r) for r in shown],
+        options={"disableClusteringAtZoom": 13, "maxClusterRadius": 45, "chunkedLoading": True},
+        callback="""
+function (row) {
+  var CO = __CO__;
+  var co = CO[row[3]];
+  var esc = function (t) { var d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; };
+  var icon = L.divIcon({className: '', iconSize: [14, 14],
+    html: '<div style="width:14px;height:14px;border-radius:50%;background:' + co[1] +
+          ;border:2px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.5)"></div>'});
+  var m = L.marker(new L.LatLng(row[0], row[1]), {icon: icon});
+  m.bindTooltip(esc(row[2]));
+  m.bindPopup('<span style="color:' + co[1] + ';font-weight:700">' + esc(co[0]) + '</span><br>' +
+    '<b style="font-size:14px">' + esc(row[2]) + '</b><br>' + esc(row[4]) +
+    (row[5] ? '<br>📞 <a href="tel:' + esc(row[5]) + '">' + esc(row[5]) + '</a>' : '') +
+    '<br><a href="https://www.google.com/maps/search/?api=1&query=' +
+    encodeURIComponent(row[2] + ' ' + row[4]) + '" target="_blank">Googleマップで開く</a>',
+    {maxWidth: 300});
+  return m;
+}""".replace("__CO__", json.dumps(co_list, ensure_ascii=False)),
+    ).add_to(m)
+else:
+    cluster = MarkerCluster(options={"disableClusteringAtZoom": 13, "maxClusterRadius": 45}).add_to(m)
+    for r in shown:
+        folium.Marker(
+            (r["lat"], r["lon"]),
+            tooltip=r["店舗名"],
+            popup=folium.Popup(popup_html(r), max_width=300),
+            icon=folium.Icon(color=color_of[r["会社"]],
+                             icon="cutlery" if not r["approx"] else "question-sign",
+                             prefix="glyphicon"),
+        ).add_to(cluster)
 
 legend = "".join(f"<span><i style='background:{HEX[color_of[c]]}'></i>{html.escape(c)}</span>"
                  for c in sel_companies if c not in {x["会社"] for x in link_only})
@@ -317,9 +351,10 @@ st.markdown(f"<div class='legend'>{legend}</div>", unsafe_allow_html=True)
 
 # center と zoom を渡すと、駅名を入れ直したり地図をクリックしたりしたときに、
 # 地図がその場所へ移って半径に合わせて拡大される(渡さないと前の表示のまま残る)
-out = st_folium(m, height=560, use_container_width=True, key="map",
-                center=center, zoom=zoom,
-                returned_objects=["last_clicked"])
+with st.spinner("地図を作っています…"):
+    out = st_folium(m, height=560, use_container_width=True, key="map",
+                    center=center, zoom=zoom,
+                    returned_objects=["last_clicked"])
 if mode == "地図をクリック" and out and out.get("last_clicked"):
     pt = (out["last_clicked"]["lat"], out["last_clicked"]["lng"])
     if pt != st.session_state.get("clicked"):
